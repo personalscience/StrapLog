@@ -309,9 +309,20 @@ enum Formats {
         }
     }
 
-    /// The resonance finder's answer, e.g. `Largest swing at 5.5/min`.
+    /// The resonance finder's answer as the range of rates near the top swing (straplog-9fr.15),
+    /// e.g. `Largest swing at 4.5–5.5/min`, or `Largest swing at 6.5/min` for one rate.
     static func resonanceBest(_ ranking: ResonanceRanking) -> String {
-        String(format: "Largest swing at %.1f/min", ranking.best.rate)
+        let span = ranking.span
+        return span.lowerBound == span.upperBound
+            ? String(format: "Largest swing at %.1f/min", span.lowerBound)
+            : String(format: "Largest swing at %.1f–%.1f/min", span.lowerBound, span.upperBound)
+    }
+
+    /// Why a low-sync run is not kept as your rate (straplog-9fr.14); nil for a reliable run.
+    static func resonanceWarning(_ ranking: ResonanceRanking) -> String? {
+        guard !ranking.isReliable else { return nil }
+        return "Low sync (\(percent(ranking.sync))): heart rate barely followed the breath, "
+            + "so this run is not kept as your rate."
     }
 
     /// Your resonance rate on the pacer screen, e.g. `Your rate: 5.5/min · found Nov 15`.
@@ -328,11 +339,15 @@ enum Formats {
         String(format: inUse ? "Pacer set to %.1f/min" : "Use %.1f/min for the pacer", rate)
     }
 
-    /// One ranked rate, e.g. `5.5/min · swing 12.3 bpm · sync 88%`.
+    /// One ranked rate with the windows behind it (straplog-9fr.16),
+    /// e.g. `5.5/min · swing 12.3 bpm · sync 88% · 6 fits`.
     static func resonanceEntry(_ entry: ResonanceRanking.Entry) -> String {
-        String(format: "%.1f/min · swing %.1f bpm · sync %d%%", entry.rate, entry.swing,
-               Int((max(0, entry.sync) * 100).rounded()))
+        String(format: "%.1f/min · swing %.1f bpm · sync ", entry.rate, entry.swing)
+            + percent(entry.sync) + " · \(entry.windows) " + (entry.windows == 1 ? "fit" : "fits")
     }
+
+    /// A 0–1 sync as a whole percentage, negatives as 0%.
+    private static func percent(_ sync: Double) -> String { "\(Int((max(0, sync) * 100).rounded()))%" }
 
     /// The panel's status line while it has no fit yet; nil once it has one.
     static func rsaWaiting(_ reading: RSAReading?, connected: Bool, device: String) -> String? {

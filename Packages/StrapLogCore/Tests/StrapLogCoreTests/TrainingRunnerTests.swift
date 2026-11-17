@@ -186,13 +186,14 @@ struct TrainingRunnerTests {
         #expect(!armRunner.promptsFinder, "no prompt without beat-accurate RR")
     }
 
-    @Test("a run whose recording ranks rates ends by saying the rate with the largest swing")
-    func doneLine() throws {
-        let ranking = try #require(ResonanceRanking(try ResonanceRankingTests.followed()))
-        let line = TrainingRunner.doneLine(ranking)
-        #expect(line == "Done. Largest swing at \(SpokenRate.words(ranking.best.rate)). Recording saved.")
-        #expect(["Done. Largest swing at four and a half. Recording saved.",
-                 "Done. Largest swing at six. Recording saved."].contains(line))
+    @Test("a finder run ends by saying the range of rates with the largest swing, or that it is not kept")
+    func doneLine() {
+        typealias R = ResonanceRankingTests
+        #expect(TrainingRunner.doneLine(R.run1528)
+                == "Done. Largest swing from four and a half to five and a half. Recording saved.")
+        #expect(TrainingRunner.doneLine(R.run2030) == "Done. Largest swing at six and a half. Recording saved.")
+        #expect(TrainingRunner.doneLine(R.run0438) == "Done. Heart rate barely followed the breath, "
+                + "so this run is not kept as your rate. Recording saved.")
         #expect(TrainingRunner.doneLine(nil) == "Done. Recording saved.")
     }
 

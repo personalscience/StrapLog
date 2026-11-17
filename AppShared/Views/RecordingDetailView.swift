@@ -51,10 +51,15 @@ struct RecordingDetailView: View {
                 Section("Resonance") {
                     Text(Formats.resonanceBest(ranking)).font(.subheadline.bold())
                         .accessibilityIdentifier("resonanceBest")
+                    if let warning = Formats.resonanceWarning(ranking) {
+                        Label(warning, systemImage: "exclamationmark.triangle").font(.footnote)
+                            .foregroundStyle(.orange)
+                            .accessibilityIdentifier("resonanceWarning")
+                    }
                     ForEach(ranking.entries.indices, id: \.self) { i in
                         Text(Formats.resonanceEntry(ranking.entries[i]))
                             .font(.footnote.monospacedDigit())
-                            .fontWeight(i == 0 ? .semibold : .regular)
+                            .fontWeight(ranking.span.contains(ranking.entries[i].rate) ? .semibold : .regular)
                             .accessibilityIdentifier("resonanceRate-\(i)")
                     }
                     if let result = ResonanceResult(detail) { useRateButton(result) }

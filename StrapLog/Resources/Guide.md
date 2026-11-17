@@ -473,9 +473,9 @@ The **resonance finder** in the **Training** panel at the top of the pacer scree
 1. **Prepare.** Wet the strap and put it on. Sit upright in a chair, feet flat, hands resting in your lap, somewhere quiet. Not straight after a meal, coffee or exercise. Stop any open recording first; the finder makes its own.
 2. **Start.** Tap **resonance · 13 min** and close your eyes. The bells sound at each turn during the run even with **Sound** off, and a voice tells you each step, through the phone's speaker or your headphones. You can lock the phone.
 3. **Breathe.** A voice steps the pacer from **7 breaths a minute** down to **6.5, 6, 5.5, 5 and 4.5**, 2 minutes each, announcing each rate. Follow the chimes through the nose if you can, into the belly, gently. Slow breathing does not mean deep breathing: if you feel light-headed or tingly, breathe less air, not faster. Keep still and don't talk.
-4. **Listen for the answer.** At the end the voice says, for example, *"Done. Largest swing at five and a half. Recording saved."* Throughout, the Training panel shows the step and the time left in it; **Cancel training** stops early and saves what was recorded so far.
+4. **Listen for the answer.** At the end the voice gives the rates where your heart swung most, for example *"Done. Largest swing from five to five and a half. Recording saved."* Rates within 5% of the largest swing count as a tie, and so does any rate between them, so the answer is often a range of a breath a minute or less. Throughout, the Training panel shows the step and the time left in it; **Cancel training** stops early and saves what was recorded so far.
 
-StrapLog keeps the answer as **your rate** and offers it on the pacer screen from then on.
+StrapLog keeps the middle of that range as **your rate** and offers it on the pacer screen from then on. If your heart barely followed the chimes during the run (median sync under 60%), the voice says so instead and the run is not kept: slow-rate swings look large on such a run only because the faster ones never got going. Try again when you are more settled.
 
 **Check it on another day.** A single run can be thrown off by a restless night, a big meal or a wandering mind. Run the finder two or three times, on different days, at a similar time. Your rate should come out within half a breath a minute each time. If two neighbouring rates trade places, either one is fine; pick the one with the higher sync, or simply the one you find more comfortable.
 
@@ -486,7 +486,7 @@ StrapLog keeps the answer as **your rate** and offers it on the pacer screen fro
 Open any recording that ran the pacer to see how your heart followed it.
 
 - **Heart follows breath** lists each stretch of pacing at one rate (*6.0/min · 4:00*): its **swing**, **sync**, and how many of its breaths had enough clean beats to count. Use it to compare sessions, ratios or times of day.
-- **Resonance** appears when a recording paced two or more rates, as the finder does. It ranks the rates by swing, largest first (*Largest swing at 5.5/min*), with each rate's sync beside it. **Use 5.5/min for the pacer** makes that rate your rate and sets the pacer to it.
+- **Resonance** appears when a recording paced two or more rates, as the finder does. It ranks the rates by swing, largest first, and heads them with the range near the top (*Largest swing at 5.0–5.5/min*, the rates in it in bold). Beside each rate are its sync and how many 4-breath fits it rests on: a rate with only one or two fits, for example after the sensor lost contact, is a weak result. **Use 5.0/min for the pacer** makes the middle of the range your rate and sets the pacer to it. A run with low sync shows a warning instead of that button.
 
 ### Recording the pacer
 

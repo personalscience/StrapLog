@@ -86,7 +86,7 @@ Build 115 submitted for review 2026-11-16.
 • Heartbeat: see the strap's live ECG with the breath's turns marked, and a pulse on each beat to start a breath on.
 • Inhale:exhale ratio: 1:1, 4:6 or 1:2.
 • Heart follows breath: watch your heart rate rise and fall with each breath, with its swing and how closely it keeps time with the pacer.
-• Resonance finder: a 13-minute spoken session paces you from 7 down to 4.5 breaths a minute and tells you the rate where your heart swings most. The pacer remembers it as your rate.
+• Resonance finder: a 13-minute spoken session paces you from 7 down to 4.5 breaths a minute and tells you the rates where your heart swings most. The pacer remembers it as your rate.
 • New Breathing activity. Tap "Record this session" on the pacer to start recording without breaking the breath.
 • Recordings now store exactly what was paced: rate, inhale, exhale and start time.
 • Stopping a recording now offers Save, Save and share, or Delete.

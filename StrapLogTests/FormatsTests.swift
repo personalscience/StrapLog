@@ -216,6 +216,21 @@ struct FormatsTests {
                                    connected: true, device: "H10") == nil)
     }
 
+    @Test("resonance: the range near the top swing, a warning for low sync, fits per rate")
+    func resonance() {
+        let e = ResonanceRanking.Entry.init
+        let range = ResonanceRanking(entries: [e(5.5, 14.61, 0.67, 6), e(4.5, 13.92, 0.76, 4), e(7, 10.1, 0.87, 1)],
+                                     sync: 0.87)
+        #expect(Formats.resonanceBest(range) == "Largest swing at 4.5–5.5/min")
+        #expect(Formats.resonanceWarning(range) == nil)
+        #expect(Formats.resonanceEntry(range.entries[0]) == "5.5/min · swing 14.6 bpm · sync 67% · 6 fits")
+        #expect(Formats.resonanceEntry(range.entries[2]) == "7.0/min · swing 10.1 bpm · sync 87% · 1 fit")
+        let low = ResonanceRanking(entries: [e(5, 11.05, 0.70, 5), e(6, 5.45, 0.38, 7)], sync: 0.41)
+        #expect(Formats.resonanceBest(low) == "Largest swing at 5.0/min")
+        #expect(Formats.resonanceWarning(low)
+                == "Low sync (41%): heart rate barely followed the breath, so this run is not kept as your rate.")
+    }
+
     @Test("your resonance rate, dated where it was found")
     func resonanceRate() {
         // 2025-11-15 09:46 UTC: still the 15th in Seattle, already the 16th at UTC+15.

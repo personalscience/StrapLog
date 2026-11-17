@@ -1,7 +1,8 @@
 import Foundation
 import GRDB
 
-/// Your resonance rate (straplog-9fr.11): the best rate of the latest resonance-finder run, or
+/// Your resonance rate (straplog-9fr.11): the center of the latest resonance-finder run's range
+/// (`ResonanceRanking.center`), or
 /// the one picked with 'Use X/min', with when its recording started. Kept in `UserDefaults`
 /// (`PacerSettings.resonanceKey`), not the database: it is a setting, not data. With none kept,
 /// the latest finished finder recording supplies it (`latestFinder`), so runs from before it was
@@ -20,13 +21,19 @@ public struct ResonanceResult: Codable, Sendable, Equatable {
         self.tzOffsetS = tzOffsetS
     }
 
-    /// The best rate of `detail`'s ranking; nil when it ranks nothing.
+    /// The center rate of `detail`'s ranking; nil when it ranks nothing or is not reliable.
     public init?(_ detail: RecordingDetail) {
-        guard let ranking = detail.resonance else { return nil }
-        self.init(rate: ranking.best.rate, foundAtMs: detail.recording.startedAtMs, tzOffsetS: detail.recording.tzOffsetS)
+        self.init(detail.resonance, foundAtMs: detail.recording.startedAtMs, tzOffsetS: detail.recording.tzOffsetS)
     }
 
-    /// The answer of the latest finished resonance-finder run that ranks its rates, found by its
+    /// The center rate of `ranking`; nil when there is none or it is not reliable (low sync,
+    /// straplog-9fr.14), so such a run is never kept, found or offered for the pacer.
+    init?(_ ranking: ResonanceRanking?, foundAtMs: Int64, tzOffsetS: Int) {
+        guard let ranking, ranking.isReliable else { return nil }
+        self.init(rate: ranking.center.rate, foundAtMs: foundAtMs, tzOffsetS: tzOffsetS)
+    }
+
+    /// The answer of the latest finished resonance-finder run that ranks its rates reliably, found by its
     /// opening marker (`training`, noted `resonance v…`); nil when there is none.
     public static func latestFinder(db: Database) throws -> ResonanceResult? {
         let ids = try Int64.fetchAll(db, sql: """

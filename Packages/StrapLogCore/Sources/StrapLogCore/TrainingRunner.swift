@@ -124,10 +124,18 @@ public final class TrainingRunner {
     }
 
     /// What a saved run ends with: the resonance finder's answer first when its recording ranks
-    /// two or more rates (straplog-9fr.10), so it is heard with eyes closed.
+    /// two or more rates (straplog-9fr.10), so it is heard with eyes closed. The answer is the
+    /// range of rates near the top swing (straplog-9fr.15), or a warning that the run is not kept
+    /// when the heart barely followed the pacer (straplog-9fr.14).
     static func doneLine(_ ranking: ResonanceRanking?) -> String {
         guard let ranking else { return "Done. Recording saved." }
-        return "Done. Largest swing at \(SpokenRate.words(ranking.best.rate)). Recording saved."
+        guard ranking.isReliable else {
+            return "Done. Heart rate barely followed the breath, so this run is not kept as your rate. Recording saved."
+        }
+        let span = ranking.span
+        let rates = span.lowerBound == span.upperBound ? "at \(SpokenRate.words(span.lowerBound))"
+            : "from \(SpokenRate.words(span.lowerBound)) to \(SpokenRate.words(span.upperBound))"
+        return "Done. Largest swing \(rates). Recording saved."
     }
 
     private func abort(recordingId id: Int64) async {

@@ -36,4 +36,56 @@ struct ResonanceRankingTests {
         #expect(entry.windows == 2 * six.reduce(0) { $0 + $1.block.fits.count })
         #expect(ResonanceRanking([]) == nil)
     }
+
+    /// Per-rate (rate, swing, sync, windows) and pooled median sync of Rik's four finder runs
+    /// (straplog-py `rsa()` on the exports).
+    static func run(_ rows: [(Double, Double, Double, Int)], sync: Double) -> ResonanceRanking {
+        ResonanceRanking(entries: rows.map { .init(rate: $0.0, swing: $0.1, sync: $0.2, windows: $0.3) }, sync: sync)
+    }
+    static let run1528 = run([(7, 10.10, 0.87, 8), (6.5, 11.54, 0.83, 7), (6, 12.05, 0.91, 7),
+                              (5.5, 14.61, 0.67, 6), (5, 13.41, 0.87, 6), (4.5, 13.92, 0.76, 4)], sync: 0.87)
+    static let run1647 = run([(7, 7.27, 0.87, 8), (6.5, 7.37, 0.79, 7), (6, 7.61, 0.83, 7),
+                              (5.5, 8.35, 0.89, 6), (5, 8.57, 0.85, 5), (4.5, 6.90, 0.78, 4)], sync: 0.84)
+    static let run2030 = run([(7, 9.38, 0.82, 8), (6.5, 9.97, 0.87, 7), (6, 8.82, 0.92, 6),
+                              (5.5, 7.17, 0.84, 6), (5, 8.37, 0.81, 5), (4.5, 6.72, 0.81, 4)], sync: 0.85)
+    static let run0438 = run([(7, 4.65, 0.24, 8), (6.5, 4.69, 0.19, 7), (6, 5.45, 0.38, 7),
+                              (5.5, 8.60, 0.43, 6), (5, 11.05, 0.70, 5), (4.5, 10.72, 0.51, 4)], sync: 0.41)
+
+    @Test("the answer spans the rates within 5% of the top swing and those between, with a center rate for the pacer")
+    func range() {
+        #expect(Self.run1528.span == 4.5...5.5, "4.5 at 95% of 5.5's swing")
+        #expect(Self.run1528.range.map(\.rate) == [5.5, 4.5, 5], "5 at 92% is inside the span, so in range")
+        #expect(Self.run1528.range.contains(Self.run1528.center), "the kept rate is always in the range")
+        #expect(Self.run1528.center.rate == 5, "the middle of 4.5–5.5")
+        #expect(Self.run1647.span == 5...5.5)
+        #expect(Self.run1647.center.rate == 5, "5 and 5.5 tie for the middle; 5 swung more")
+        #expect(Self.run2030.span == 6.5...6.5, "7 at 94% stays out")
+        #expect(Self.run2030.center.rate == 6.5)
+        #expect(Self.run1647.range.map(\.rate) == [5, 5.5])
+        #expect(Self.run2030.range.map(\.rate) == [6.5])
+    }
+
+    @Test("an exact tie is a two-rate range, centered on the faster rate")
+    func exactTie() {
+        let tie = Self.run([(5, 9, 0.9, 6), (6, 9, 0.9, 6), (7, 5, 0.9, 6)], sync: 0.9)
+        #expect(tie.best.rate == 6)
+        #expect(tie.span == 5...6)
+        #expect(tie.center.rate == 6)
+    }
+
+    @Test("a run with low pooled sync is not reliable; the clean runs are")
+    func syncGate() throws {
+        #expect(!Self.run0438.isReliable, "barely entrained at 7–6 /min")
+        #expect(Self.run0438.best.rate == 5, "still ranked: sync gates, it does not rank")
+        for clean in [Self.run1528, Self.run1647, Self.run2030] { #expect(clean.isReliable) }
+        let fixture = try #require(ResonanceRanking(try Self.followed()))
+        #expect(fixture.isReliable)
+    }
+
+    @Test("your rate is kept from a reliable run's center, never from a low-sync run")
+    func keptResult() {
+        #expect(ResonanceResult(Self.run1528, foundAtMs: 1, tzOffsetS: 0)?.rate == 5)
+        #expect(ResonanceResult(Self.run0438, foundAtMs: 1, tzOffsetS: 0) == nil)
+        #expect(ResonanceResult(nil, foundAtMs: 1, tzOffsetS: 0) == nil)
+    }
 }
