@@ -9,7 +9,13 @@ public struct RecordingDetail: Sendable {
     /// One per pacer run, oldest first; empty when the pacer never ran.
     public var rsa: [RSASummary]
     /// The pacer rates ranked by swing; nil with fewer than two rates (`ResonanceRanking`).
-    public var resonance: ResonanceRanking? { ResonanceRanking(rsa) }
+    public var resonance: ResonanceRanking? { ResonanceRanking(rsa.filter { !isWarmUp($0.run) }) }
+
+    /// Whether `run` began under the warm-up step's marker, the latest marker before it
+    /// (`TrainingScript.warmUpLabel`): a warm-up is paced but not scored.
+    func isWarmUp(_ run: PacerRun) -> Bool {
+        markers.last { $0.atMs <= run.startMs }?.label == TrainingScript.warmUpLabel
+    }
     /// The beats replayed through the live analysis, so the detail chart draws what the
     /// recording screen drew. Keeps the whole recording, however long.
     public var live: LiveMetrics

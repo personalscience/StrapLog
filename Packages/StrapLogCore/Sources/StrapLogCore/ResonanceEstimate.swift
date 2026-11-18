@@ -65,22 +65,45 @@ public struct ResonanceEstimate: Sendable, Equatable {
         tzOffsetS = latest.tzOffsetS
     }
 
-    /// The estimate from every finished resonance-finder recording in `db` (found by its opening
-    /// marker, `training`, noted `resonance v…`); nil when none ranks reliably.
+    /// The estimate from every finished resonance-finder recording in `db`; nil when none ranks
+    /// reliably.
     public static func load(db: Database) throws -> ResonanceEstimate? {
+        ResonanceEstimate(try reliableRuns(db: db, limit: maxRuns))
+    }
+
+    /// Whether the last three runs left the pooled rate where it was: the estimate after each of
+    /// them, and before the first, all give one rate (straplog-u0h.3). Needs four reliable runs.
+    public static func isSettled(db: Database) throws -> Bool {
+        isSettled(try reliableRuns(db: db, limit: maxRuns + settledAfterRuns))
+    }
+
+    /// Runs that leave the rate unchanged before the app says it is settled and stops prompting.
+    public static let settledAfterRuns = 3
+
+    /// `runs` newest first, reliable ones only.
+    static func isSettled(_ runs: [Run]) -> Bool {
+        let reliable = runs.filter(\.ranking.isReliable)
+        guard reliable.count > settledAfterRuns else { return false }
+        let rates = (0...settledAfterRuns).map { ResonanceEstimate(Array(reliable.dropFirst($0)))?.rate }
+        return rates.allSatisfy { $0 != nil && $0 == rates[0] }
+    }
+
+    /// The newest `limit` reliable runs among the finished finder recordings in `db`, found by
+    /// their opening marker (`training`, noted `resonance …`: the sweep and the re-check).
+    private static func reliableRuns(db: Database, limit: Int) throws -> [Run] {
         let ids = try Int64.fetchAll(db, sql: """
             SELECT r.id FROM recording r JOIN event e ON e.recording_id = r.id
             WHERE e.kind = 'marker' AND e.label = ? AND e.note LIKE ? AND r.ended_at_ms IS NOT NULL
             ORDER BY r.started_at_ms DESC
-            """, arguments: [TrainingScript.introLabel, TrainingScript.resonance.name + " v%"])
+            """, arguments: [TrainingScript.introLabel, TrainingScript.resonance.name + " %"])
         var runs: [Run] = []
         for id in ids {
             guard let detail = try RecordingDetail.load(id, db: db), let ranking = detail.resonance,
                   ranking.isReliable else { continue }
             runs.append(Run(ranking: ranking, foundAtMs: detail.recording.startedAtMs,
                             tzOffsetS: detail.recording.tzOffsetS))
-            if runs.count == maxRuns { break }
+            if runs.count == limit { break }
         }
-        return ResonanceEstimate(runs)
+        return runs
     }
 }

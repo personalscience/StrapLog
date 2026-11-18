@@ -24,9 +24,10 @@ struct TrainingRunnerTests {
         await model.consume(FakeHeartSource(clock: clock, script: [.emit(.connected(deviceId: "band", firmware: nil))]))
     }
 
-    func run(_ script: TrainingScript, sleeper: (any PacerSleeper)? = nil) async -> TrainingRunner {
+    /// `seed` fixes the order a shuffling script runs in (`SeededGenerator(seed:)` reproduces it).
+    func run(_ script: TrainingScript, sleeper: (any PacerSleeper)? = nil, seed: UInt64 = 1) async -> TrainingRunner {
         let runner = TrainingRunner(model: model, voice: voice, device: "armband", scripts: TrainingScript.all, clock: clock,
-                                    sleeper: sleeper ?? HookSleeper(clock: clock))
+                                    sleeper: sleeper ?? HookSleeper(clock: clock), generator: SeededGenerator(seed: seed))
         runner.start(script)
         #expect(runner.isRunning)
         await runner.finished()
@@ -96,14 +97,16 @@ struct TrainingRunnerTests {
         #expect(runner.outcome == "Saved.")
     }
 
-    @Test("the resonance finder steps 7 down to 4.5 /min, each run whole breaths, in a recording named for it")
+    @Test("the resonance finder warms up at 6, then paces every sweep rate once in the shuffled order, whole breaths each")
     func resonance() async throws {
         await connect()
-        let script = TrainingScript.resonance
-        let runner = await run(script)
+        var generator = SeededGenerator(seed: 1)
+        let script = TrainingScript.resonance.shuffled(using: &generator)
+        let runner = await run(.resonance)
         #expect(try markers().map(\.label) == script.steps.map(\.label) + ["end"])
         let stamps = try events().filter { $0.kind == .pacerStart }.compactMap { $0.note.flatMap(PacerStamp.init(note:)) }
-        #expect(stamps.map(\.breathsPerMinute) == [7, 6.5, 6, 5.5, 5, 4.5])
+        #expect(stamps.map(\.breathsPerMinute) == [6] + script.steps.dropFirst(2).compactMap(\.pacerRate))
+        #expect(Set(stamps.dropFirst().map(\.breathsPerMinute)) == Set(TrainingScript.sweepRates))
         for (step, _, t0, stop) in try pacedSpans(script) {
             #expect(stop == t0 + step.durationMs - TrainingRunner.turnGuardMs, "\(step.label)")
         }
@@ -129,6 +132,20 @@ struct TrainingRunnerTests {
         #expect(!runner.promptsFinder)
     }
 
+    @Test("the warm-up is paced and recorded but never scored: its run is not in the ranking")
+    func warmUpNotScored() async throws {
+        await connect()
+        let sleeper = BreathingSleeper(clock: clock, model: model) { 12 - 4 * abs($0 - 5.5) }
+        _ = await run(.resonance, sleeper: sleeper)
+        let detail = try #require(model.lastFinished)
+        #expect(detail.rsa.count == 6, "the warm-up and five rates all have a summary")
+        #expect(detail.isWarmUp(detail.rsa[0].run) && detail.rsa[0].run.stamp.breathsPerMinute == 6)
+        #expect(detail.rsa.dropFirst().allSatisfy { !detail.isWarmUp($0.run) })
+        let ranking = try #require(detail.resonance)
+        let scored = try #require(detail.rsa.first { $0.run.stamp.breathsPerMinute == 6 && !detail.isWarmUp($0.run) })
+        #expect(ranking.entries.first { $0.rate == 6 }?.windows == scored.block.fits.count, "only the scored 6")
+    }
+
     @Test("a calibration run ranks its rates on the detail screen but does not claim your rate")
     func calibrationKeepsNoRate() async throws {
         await connect()
@@ -137,7 +154,7 @@ struct TrainingRunnerTests {
         #expect(model.lastFinished?.resonance != nil, "its paced steps do rank")
         #expect(voice.texts.last == "Done. Recording saved.")
         #expect(model.resonance == nil)
-        #expect(TrainingScript.all.filter(\.findsResonance) == [.resonance])
+        #expect(TrainingScript.all.filter(\.findsResonance).map(\.name) == ["resonance", "resonance recheck"])
     }
 
     @Test("with no rate kept, launch takes the latest finder recording's answer (runs from before it was kept)")
@@ -354,3 +371,4 @@ struct TrainingRunnerTests {
         #expect(runner?.step == nil && runner?.script == nil)
     }
 }
+

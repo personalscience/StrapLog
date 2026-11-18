@@ -45,6 +45,7 @@ public final class TrainingRunner {
     private let voice: any TrainingVoice
     private let clock: any WallClock
     private let sleeper: any PacerSleeper
+    private var generator: any RandomNumberGenerator
     private var task: Task<Void, Never>?
 
     /// The longest single sleep, so a recording stopped elsewhere is noticed within it.
@@ -56,7 +57,9 @@ public final class TrainingRunner {
 
     /// `device` is the sensor's noun, lower case (`armband`, `strap`), for what the voice says.
     public init(model: RecorderModel, voice: any TrainingVoice, device: String, scripts: [TrainingScript],
-                clock: any WallClock = SystemClock(), sleeper: any PacerSleeper = TaskSleeper()) {
+                clock: any WallClock = SystemClock(), sleeper: any PacerSleeper = TaskSleeper(),
+                generator: any RandomNumberGenerator = SystemRandomNumberGenerator()) {
+        self.generator = generator
         self.model = model
         self.scripts = scripts
         notConnected = device.prefix(1).uppercased() + device.dropFirst() + " not connected."
@@ -65,9 +68,10 @@ public final class TrainingRunner {
         self.sleeper = sleeper
     }
 
-    /// Starts `script` unless a run is in progress.
+    /// Starts `script` unless a run is in progress, with its paced steps shuffled if it asks.
     public func start(_ script: TrainingScript) {
         guard task == nil else { return }
+        let script = script.shufflesPaced ? script.shuffled(using: &generator) : script
         self.script = script
         outcome = nil
         task = Task { await run(script) }

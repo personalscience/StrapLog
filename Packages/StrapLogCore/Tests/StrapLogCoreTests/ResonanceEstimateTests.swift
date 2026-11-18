@@ -63,4 +63,23 @@ struct ResonanceEstimateTests {
         let e = try #require(ResonanceEstimate(Self.runs))
         #expect(ResonanceResult(e) == ResonanceResult(rate: 5.5, foundAtMs: 3, tzOffsetS: -28_800))
     }
+
+    /// A reliable run whose swing falls off 3 bpm per /min from `peak`.
+    static func peaked(at peak: Double, at ms: Int64) -> ResonanceEstimate.Run {
+        let entries = [4.5, 5, 5.5, 6, 6.5].map {
+            ResonanceRanking.Entry(rate: $0, swing: 12 - 3 * abs($0 - peak), sync: 0.8, windows: 5)
+        }
+        return run(ResonanceRanking(entries: entries, sync: 0.8), at: ms)
+    }
+
+    @Test("settled once the last three runs left the pooled rate where it was; not before, and not while it moves")
+    func settled() {
+        let steady = (0..<4).map { Self.peaked(at: 5.5, at: Int64(10 - $0)) }
+        #expect(ResonanceEstimate.isSettled(steady))
+        #expect(!ResonanceEstimate.isSettled(Array(steady.prefix(3))), "three runs are not enough: the first set the rate")
+        let moving = [Self.peaked(at: 6.5, at: 4), Self.peaked(at: 6.5, at: 3), Self.peaked(at: 6.5, at: 2),
+                      Self.peaked(at: 5, at: 1)]
+        #expect(!ResonanceEstimate.isSettled(moving))
+        #expect(!ResonanceEstimate.isSettled(steady.map { _ in Self.run(R.run0438, at: 1) }), "low-sync runs do not count")
+    }
 }

@@ -65,15 +65,43 @@ struct TrainingScriptTests {
         #expect(TrainingScript.rehearsal.totalMs <= 150_000)
     }
 
-    @Test("resonance: 7 down to 4.5 /min in 0.5 steps, 2 min each, on the strap without raw motion")
+    @Test("resonance: a 1 min warm-up at 6, then 6.5 to 4.5 /min, 2 min each, on the strap without raw motion")
     func resonance() {
-        let paced = TrainingScript.resonance.steps.filter { $0.pacerRate != nil }
-        #expect(paced.map(\.pacerRate) == [7, 6.5, 6, 5.5, 5, 4.5])
-        #expect(paced.allSatisfy { $0.durationMs == 120_000 })
-        #expect(TrainingScript.resonance.steps.count == paced.count + 1, "intro, then only paced steps")
+        let steps = TrainingScript.resonance.steps
+        #expect(steps.map(\.label) == ["training", "warmup", "follow_6.5", "follow_6", "follow_5.5", "follow_5", "follow_4.5"])
+        #expect(steps[1].pacerRate == 6 && steps[1].durationMs == 60_000)
+        #expect(steps.dropFirst(2).map(\.pacerRate) == TrainingScript.sweepRates.map { $0 })
+        #expect(steps.dropFirst(2).allSatisfy { $0.durationMs == 120_000 })
         #expect(!TrainingScript.resonance.rawMotion)
+        #expect(TrainingScript.resonance.shufflesPaced && TrainingScript.resonance.stamp == "resonance v2")
         #expect(TrainingScript.resonance.recordingName == "resonance finder")
-        #expect(abs(Double(TrainingScript.resonance.totalMs) / 60_000 - 12.8) < 0.1)
+        #expect(abs(Double(TrainingScript.resonance.totalMs) / 60_000 - 11.8) < 0.1)
+    }
+
+    @Test("re-check: the warm-up, then the three rates around the found one, kept inside the pacer's range")
+    func recheck() {
+        func rates(_ rate: Double) -> [Double?] { TrainingScript.recheck(around: rate).steps.dropFirst(2).map(\.pacerRate) }
+        #expect(rates(5.5) == [5, 5.5, 6])
+        #expect(rates(4.5) == [4.5, 5, 5.5])
+        #expect(rates(10) == [9, 9.5, 10])
+        let script = TrainingScript.recheck(around: 5.5)
+        #expect(script.steps[1].label == TrainingScript.warmUpLabel)
+        #expect(script.findsResonance && script.shufflesPaced && script.stamp == "resonance recheck v1")
+        #expect(abs(Double(script.totalMs) / 60_000 - 7.6) < 0.1)
+    }
+
+    @Test("shuffling moves only the scored paced steps: intro and warm-up stay, no rate is lost")
+    func shuffle() {
+        let script = TrainingScript.resonance
+        var orders = Set<[Double?]>()
+        for seed in 1...20 as ClosedRange<UInt64> {
+            var generator = SeededGenerator(seed: seed)
+            let shuffled = script.shuffled(using: &generator)
+            #expect(Array(shuffled.steps.prefix(2)) == Array(script.steps.prefix(2)))
+            #expect(Set(shuffled.steps.map(\.label)) == Set(script.steps.map(\.label)))
+            orders.insert(shuffled.steps.map(\.pacerRate))
+        }
+        #expect(orders.count > 5, "the order really varies")
     }
 }
 

@@ -13,16 +13,32 @@ public struct TrainingScript: Sendable, Equatable {
     /// (`TrainingRunner`). Only the resonance finder; other scripts that pace several rates
     /// (the calibration) rank them on the detail screen but do not claim to have found it.
     public let findsResonance: Bool
+    /// Whether the paced steps after the warm-up are run in a random order (`shuffled`), so no
+    /// rate is always the early, fresh one or the late, relaxed one (straplog-u0h.3).
+    public let shufflesPaced: Bool
     public let steps: [TrainingStep]
 
     public init(name: String, version: Int, recordingName: String, rawMotion: Bool, findsResonance: Bool = false,
-                steps: [TrainingStep]) {
+                shufflesPaced: Bool = false, steps: [TrainingStep]) {
         self.name = name
         self.version = version
         self.recordingName = recordingName
         self.rawMotion = rawMotion
         self.findsResonance = findsResonance
+        self.shufflesPaced = shufflesPaced
         self.steps = steps
+    }
+
+    /// This script with its scored paced steps (every paced step but the warm-up) in a random
+    /// order; the intro, the warm-up and any quiet step keep their places.
+    public func shuffled(using generator: inout some RandomNumberGenerator) -> TrainingScript {
+        let scored = steps.indices.filter { steps[$0].pacerRate != nil && steps[$0].label != Self.warmUpLabel }
+        var order = scored.map { steps[$0] }
+        order.shuffle(using: &generator)
+        var out = steps
+        for (slot, step) in zip(scored, order) { out[slot] = step }
+        return TrainingScript(name: name, version: version, recordingName: recordingName, rawMotion: rawMotion,
+                              findsResonance: findsResonance, shufflesPaced: shufflesPaced, steps: out)
     }
 
     /// The first marker's note, e.g. `calibration v1`.
@@ -35,6 +51,9 @@ public struct TrainingScript: Sendable, Equatable {
     public static let introLabel = "training"
     /// The label of the marker that closes a finished run.
     public static let endLabel = "end"
+    /// The label of a warm-up step: paced like the rest, but its run is not scored
+    /// (`RecordingDetail.resonance`), because entrainment is still building.
+    public static let warmUpLabel = "warmup"
     /// The label of the marker logged when a run stops early.
     public static let abortedLabel = "aborted"
 
@@ -83,20 +102,44 @@ public struct TrainingScript: Sendable, Equatable {
         .paced("recover_1", say: "Breathe.", rate: 6, seconds: 30, leadInMs: 0),
     ])
 
-    /// The resonance finder (straplog-9fr.7), ~13 min on the strap: 2 min at each rate from 7
-    /// down to 4.5 /min in 0.5 steps, each a whole number of breaths. Afterwards the recording's
-    /// pacer runs are ranked by median swing (`ResonanceRanking`) on its detail screen.
-    public static let resonance = TrainingScript(name: "resonance", version: 1, recordingName: "resonance finder",
-                                                 rawMotion: false, findsResonance: true, steps: [
-        intro("Resonance finder. Sit still and follow the chimes. The rate slows every two minutes."),
-        .paced("follow_7", say: "Seven breaths a minute.", rate: 7, seconds: 120),
-        .paced("follow_6.5", say: "Six and a half.", rate: 6.5, seconds: 120),
-        .paced("follow_6", say: "Six.", rate: 6, seconds: 120),
-        .paced("follow_5.5", say: "Five and a half.", rate: 5.5, seconds: 120),
-        .paced("follow_5", say: "Five.", rate: 5, seconds: 120),
-        .paced("follow_4.5", say: "Four and a half, the slowest.", rate: 4.5, seconds: 120),
-    ])
+    /// The rates a full sweep paces, fastest first before shuffling. 7 /min is gone: it had the
+    /// lowest swing in 5 of 6 runs, and the literature starts at 6.5.
+    public static let sweepRates: [Double] = [6.5, 6, 5.5, 5, 4.5]
+
+    private static let warmUp = TrainingStep.paced(warmUpLabel, say: "Warm up. Six breaths a minute. This part is not scored.",
+                                                    rate: 6, seconds: 60)
+
+    private static func finderSteps(intro line: String, rates: [Double]) -> [TrainingStep] {
+        [intro(line), warmUp] + rates.map { rate in
+            let said = SpokenRate.words(rate)
+            return .paced(String(format: "follow_%g", rate), say: said.prefix(1).uppercased() + said.dropFirst() + ".",
+                          rate: rate, seconds: 120)
+        }
+    }
+
+    /// The resonance finder (straplog-9fr.7, reworked in straplog-u0h.3), ~12 min: a minute of
+    /// warm-up at 6 /min that is not scored, then 2 min at each of `sweepRates` in a random
+    /// order, each a whole number of breaths. Afterwards the recording's pacer runs are ranked by
+    /// median swing (`ResonanceRanking`) and pooled with earlier runs (`ResonanceEstimate`).
+    public static let resonance = TrainingScript(
+        name: "resonance", version: 2, recordingName: "resonance finder", rawMotion: false, findsResonance: true,
+        shufflesPaced: true,
+        steps: finderSteps(intro: "Resonance finder. Sit still and follow the chimes. The rate changes every two minutes.",
+                           rates: sweepRates))
+
+    /// A short check around a found rate (Shaffer & Meehan's fine-tuning step), ~8 min: the same
+    /// warm-up, then 2 min each at the three rates centered on `rate` (kept inside the pacer's
+    /// range), in a random order. Its recording pools with the sweeps.
+    public static func recheck(around rate: Double) -> TrainingScript {
+        let lowest = BreathingPacer.rates.lowerBound, step = BreathingPacer.rateStep
+        let first = max(lowest, min(rate - step, BreathingPacer.rates.upperBound - 2 * step))
+        return TrainingScript(
+            name: "resonance recheck", version: 1, recordingName: "resonance finder", rawMotion: false,
+            findsResonance: true, shufflesPaced: true,
+            steps: finderSteps(intro: "Resonance re-check. Sit still and follow the chimes. The rate changes every two minutes.",
+                               rates: [first, first + step, first + 2 * step]))
+    }
 
     /// Every script, for the rules in `TrainingScriptTests`; each app offers its own list.
-    public static let all = [calibration, rehearsal, resonance]
+    public static let all = [calibration, rehearsal, resonance, recheck(around: 5.5)]
 }
