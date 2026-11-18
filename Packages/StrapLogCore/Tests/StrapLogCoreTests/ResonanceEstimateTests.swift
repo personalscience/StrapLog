@@ -65,11 +65,11 @@ struct ResonanceEstimateTests {
     }
 
     /// A reliable run whose swing falls off 3 bpm per /min from `peak`.
-    static func peaked(at peak: Double, at ms: Int64) -> ResonanceEstimate.Run {
+    static func peaked(at peak: Double, at ms: Int64, sweep: Bool = true) -> ResonanceEstimate.Run {
         let entries = [4.5, 5, 5.5, 6, 6.5].map {
             ResonanceRanking.Entry(rate: $0, swing: 12 - 3 * abs($0 - peak), sync: 0.8, windows: 5)
         }
-        return run(ResonanceRanking(entries: entries, sync: 0.8), at: ms)
+        return .init(ranking: ResonanceRanking(entries: entries, sync: 0.8), foundAtMs: ms, tzOffsetS: -28_800, isSweep: sweep)
     }
 
     @Test("settled once the last three runs left the pooled rate where it was; not before, and not while it moves")
@@ -81,5 +81,21 @@ struct ResonanceEstimateTests {
                       Self.peaked(at: 5, at: 1)]
         #expect(!ResonanceEstimate.isSettled(moving))
         #expect(!ResonanceEstimate.isSettled(steady.map { _ in Self.run(R.run0438, at: 1) }), "low-sync runs do not count")
+    }
+
+    @Test("re-checks alone never settle: a sweep must be among the four runs")
+    func settledNeedsSweep() {
+        let rechecks = (0..<4).map { Self.peaked(at: 5.5, at: Int64(10 - $0), sweep: false) }
+        #expect(!ResonanceEstimate.isSettled(rechecks))
+        #expect(ResonanceEstimate.isSettled(Array(rechecks.prefix(3)) + [Self.peaked(at: 5.5, at: 1)]))
+        #expect(!ResonanceEstimate.isSettled([Self.peaked(at: 5.5, at: 9, sweep: false), rechecks[1], rechecks[2], rechecks[3],
+                                              Self.peaked(at: 5.5, at: 1)]), "a sweep older than the four does not count")
+    }
+
+    @Test("the estimate on one line: rate, range, runs")
+    func summary() throws {
+        #expect(try #require(ResonanceEstimate(Self.runs)).summary == "5.5 /min (5.0–6.0) · 3 runs")
+        let one = try #require(ResonanceEstimate([Self.run(R.run1528, at: 1)]))
+        #expect(one.summary == "5.0 /min (4.5–5.5) · 1 run")
     }
 }

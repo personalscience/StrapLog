@@ -327,11 +327,38 @@ enum Formats {
 
     /// Your resonance rate on the pacer screen, e.g. `Your rate: 5.5/min · found Nov 15`.
     static func resonanceRate(_ result: ResonanceResult) -> String {
-        let date = Date(timeIntervalSince1970: Double(result.foundAtMs) / 1000)
-        var style = Date.FormatStyle.dateTime.month(.abbreviated).day()
-        style.timeZone = TimeZone(secondsFromGMT: result.tzOffsetS) ?? .current
-        return String(format: "Your rate: %.1f/min · found ", result.rate) + date.formatted(style)
+        String(format: "Your rate: %.1f/min · found ", result.rate) + shortDate(ms: result.foundAtMs, tzOffsetS: result.tzOffsetS)
     }
+
+    /// A day as it read where it was recorded, e.g. `Nov 15`.
+    private static func shortDate(ms: Int64, tzOffsetS: Int) -> String {
+        var style = Date.FormatStyle.dateTime.month(.abbreviated).day()
+        style.timeZone = TimeZone(secondsFromGMT: tzOffsetS) ?? .current
+        return Date(timeIntervalSince1970: Double(ms) / 1000).formatted(style)
+    }
+
+    /// The result block's line under the estimate, by what the finder suggests next.
+    static func finderAdvice(_ prompt: TrainingRunner.FinderPrompt) -> String {
+        switch prompt {
+        case .find:
+            "Find your rate: the resonance finder paces you from 6.5 down to 4.5 breaths a minute and tells you where your heart rate swings most."
+        case .recheck:
+            "A re-check of three rates around it narrows it down. Run it a few more times and the app will tell you when the rate has settled."
+        case .settled:
+            "Settled: your last three runs left the rate where it was. A re-check now and then keeps it current."
+        }
+    }
+
+    /// One finder run in the list, e.g. `Nov 15 · sweep · counted`, or
+    /// `Nov 14 · re-check · not counted: too few breaths measured`.
+    static func finderRun(_ run: FinderStatus.Run) -> String {
+        let kind = run.isSweep ? "sweep" : "re-check"
+        let verdict = run.verdict.reason.map { "not counted: \($0)" } ?? "counted"
+        return "\(shortDate(ms: run.foundAtMs, tzOffsetS: run.tzOffsetS)) · \(kind) · \(verdict)"
+    }
+
+    /// A bar's rate label, e.g. `5.5`.
+    static func finderBarRate(_ bar: ResonanceCurve.Bar) -> String { String(format: "%g", bar.rate) }
 
     /// The button that sets the pacer to the finder's answer, e.g. `Use 5.5/min for the pacer`,
     /// or `Pacer set to 5.5/min` once it is.

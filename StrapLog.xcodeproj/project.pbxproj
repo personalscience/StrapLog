@@ -50,6 +50,7 @@
 		3328CA223E0895F9DFDB0221 /* StartRecordingIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E1447D79697757325A04B08 /* StartRecordingIntent.swift */; };
 		388073622F7A37D2C726920A /* RSARunRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3B965BDC4B209CECD362370 /* RSARunRow.swift */; };
 		3C11B13ADFD74D4D22F21B8E /* GuideImages.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8F06C3930BCA5236310DFEF6 /* GuideImages.xcassets */; };
+		3E9A985FC691C057CFDB7FF2 /* FinderCurveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55665543076A22E3263A963D /* FinderCurveView.swift */; };
 		404BC5D1F0D64DDB88441F0E /* PulseWave.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90C29A482F1072D038FF1D6D /* PulseWave.swift */; };
 		406D00D6B9E5DC3330EA98F4 /* SpokenTraining.swift in Sources */ = {isa = PBXBuildFile; fileRef = 809CE64A972741CDF067E8FF /* SpokenTraining.swift */; };
 		4149814D6016F012B2B88DA1 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0D012E96207D6903E4A99D9 /* RootView.swift */; };
@@ -127,10 +128,12 @@
 		8B0B9BB97EDBE05DC997680C /* AppPhase+ScenePhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4A88FA01FC20EF8D07E1AC3 /* AppPhase+ScenePhase.swift */; };
 		8EBCE1D11692BB36F66AC1F3 /* ChileafKit in Frameworks */ = {isa = PBXBuildFile; productRef = DD5A539E739CD218BCBCBC43 /* ChileafKit */; };
 		8F87609FC672489A24D76EF1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DB90CBD1036662A389D1322E /* Assets.xcassets */; };
+		91653FA987BB920892C743C1 /* FinderResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A4C4A3D51AD6B6694C73012 /* FinderResultView.swift */; };
 		92215478398C73BA1545D27C /* MarkerLandedEffect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E763AD266A14049FD9F36AC /* MarkerLandedEffect.swift */; };
 		93E6918CCCDD59605307F6F6 /* Alpha1MinutesBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A810955A3F13BED45FF34035 /* Alpha1MinutesBar.swift */; };
 		9423C9495E9B69FDBCDB38FB /* MarkerPresetEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5482DEC502D29E67B901326 /* MarkerPresetEditor.swift */; };
 		94BD242404C96B643FA0E1BE /* AcknowledgementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60EADFB81C6A3756F6E1EBA9 /* AcknowledgementTests.swift */; };
+		951BF6E98B2564B6A83ABA1A /* FinderResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A4C4A3D51AD6B6694C73012 /* FinderResultView.swift */; };
 		957320A49640493C9E868C4B /* StopFromLiveActivityIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99AEBC2FB8B847F474BBA46A /* StopFromLiveActivityIntent.swift */; };
 		96D0C84D3367B546A2BCEC20 /* LicenseTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2120FB2743A69DFC480CA39 /* LicenseTextView.swift */; };
 		98AFECA5E9D8560B52E8F8AE /* RecordingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62A876E7964E0255F59141F5 /* RecordingView.swift */; };
@@ -154,6 +157,7 @@
 		B074F2D6BFD5374384E79A00 /* MarkerPresetEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5482DEC502D29E67B901326 /* MarkerPresetEditor.swift */; };
 		B13308E245F3000E48BD7071 /* WatchStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB588AB1F0C0E99DABAFD47E /* WatchStatusView.swift */; };
 		B1BCB9AD28FA0E8417204BCB /* SensorStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A3D129946274C578A7B89AB /* SensorStrip.swift */; };
+		B33E794D2CF3A12FEA2B4657 /* FinderCurveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55665543076A22E3263A963D /* FinderCurveView.swift */; };
 		B4359F4349CAF3B9FA54AB4C /* StrapHeartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3205B6C6A04EA35F6FB2B36 /* StrapHeartView.swift */; };
 		B452400C1ECB5737788A4C37 /* PMDStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5C6BF3B29985553300997CC /* PMDStream.swift */; };
 		B45C60E97136217EE50650E8 /* HeartLinkButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0715931948E272C6F0BA53EF /* HeartLinkButton.swift */; };
@@ -351,6 +355,7 @@
 		30C2069D2EA0F12DCCEE55C5 /* StrapLogWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StrapLogWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		31F2A712470E51A946333280 /* GuideChapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideChapter.swift; sourceTree = "<group>"; };
 		387AE23553A1F415AE3946BB /* PacerToggle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PacerToggle.swift; sourceTree = "<group>"; };
+		3A4C4A3D51AD6B6694C73012 /* FinderResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderResultView.swift; sourceTree = "<group>"; };
 		3B454C5A912AFCDA3EC79691 /* GuideBook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideBook.swift; sourceTree = "<group>"; };
 		3B60072C66DA7D2BDF0D5D17 /* StrapLogShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrapLogShortcuts.swift; sourceTree = "<group>"; };
 		3C34ED074CC30BA085EEE046 /* LiveRecordingAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveRecordingAttributes.swift; sourceTree = "<group>"; };
@@ -371,6 +376,7 @@
 		5242B3303D3647F75E01A20B /* WatchPendingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPendingView.swift; sourceTree = "<group>"; };
 		53F6E8DE425DCF1F328114FC /* HeartRateTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeartRateTile.swift; sourceTree = "<group>"; };
 		54E9DEBCC250F2521F40A7BF /* ReplaySmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplaySmokeTests.swift; sourceTree = "<group>"; };
+		55665543076A22E3263A963D /* FinderCurveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderCurveView.swift; sourceTree = "<group>"; };
 		58D54421499ED5501162C196 /* AddMarkerIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddMarkerIntent.swift; sourceTree = "<group>"; };
 		590DFC44E4F98E1454618043 /* rsa-6.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "rsa-6.json"; sourceTree = "<group>"; };
 		59400EE0EA738031AEE9402D /* Alpha1Band+Color.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Alpha1Band+Color.swift"; sourceTree = "<group>"; };
@@ -774,6 +780,8 @@
 				9DF7FA80EAC7B480C0B167AC /* BreathingPacerView.swift */,
 				F1BDEDDA9C9C44B2D1AD1635 /* DeviceSheet.swift */,
 				B11578EAF74693C9BAC866DB /* EcgStripView.swift */,
+				55665543076A22E3263A963D /* FinderCurveView.swift */,
+				3A4C4A3D51AD6B6694C73012 /* FinderResultView.swift */,
 				0715931948E272C6F0BA53EF /* HeartLinkButton.swift */,
 				53F6E8DE425DCF1F328114FC /* HeartRateTile.swift */,
 				47BC0BB9F1D554004CD21BB0 /* HeroNumber.swift */,
@@ -1426,6 +1434,8 @@
 				15B3E218B1E03FE7C5B4C84E /* CommandOutcome+Dialog.swift in Sources */,
 				873B66A220166652B082DE45 /* DeviceSheet.swift in Sources */,
 				AA7FD485D2612045629E6BDE /* EcgStripView.swift in Sources */,
+				B33E794D2CF3A12FEA2B4657 /* FinderCurveView.swift in Sources */,
+				951BF6E98B2564B6A83ABA1A /* FinderResultView.swift in Sources */,
 				DDC88B6FC2396D3B40B38878 /* Formats.swift in Sources */,
 				709EDC933723275730834E4A /* Guide.swift in Sources */,
 				0E3B34C945B2FDB082D85C96 /* GuideBlock.swift in Sources */,
@@ -1537,6 +1547,8 @@
 				B975FCF784568549F0AC68FF /* BreathingPacerView.swift in Sources */,
 				7DA5523BDA795A2730A9452B /* DeviceSheet.swift in Sources */,
 				59CF7CEEA19750D1E3B1B196 /* EcgStripView.swift in Sources */,
+				3E9A985FC691C057CFDB7FF2 /* FinderCurveView.swift in Sources */,
+				91653FA987BB920892C743C1 /* FinderResultView.swift in Sources */,
 				652907BBBA37136890F36AC9 /* Formats.swift in Sources */,
 				7ED414C92D6B231CD2E34D36 /* HeartLinkButton.swift in Sources */,
 				DF1F88262D55B2BE79B88F33 /* HeartRateTile.swift in Sources */,

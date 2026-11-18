@@ -30,14 +30,35 @@ public final class TrainingRunner {
 
     public var isRunning: Bool { script != nil }
 
-    /// Whether the Training panel prompts 'Find your rate': this app offers a script that finds it,
-    /// the sensor has beat-accurate RR, and there is no resonance rate yet (straplog-9fr.11).
-    public var promptsFinder: Bool {
-        scripts.contains(where: \.findsResonance) && model.capabilities.beatToBeat && model.resonance == nil
+    /// What the Training panel says about the finder; nil when this app offers no script that
+    /// finds your rate, the sensor lacks beat-accurate RR, or a rate was picked by hand with no
+    /// finder run behind it.
+    public enum FinderPrompt: Sendable, Equatable {
+        /// No rate yet: 'Find your rate' (straplog-9fr.11).
+        case find
+        /// An estimate that three more runs have not yet confirmed: offer a re-check.
+        case recheck
+        /// Three runs in a row left the rate where it was: say so, and stop prompting.
+        case settled
     }
 
-    /// The scripts this app offers, in menu order.
-    public let scripts: [TrainingScript]
+    /// The finder's estimate and run verdicts, for the result block.
+    public var finder: FinderStatus { model.finder }
+
+    public var finderPrompt: FinderPrompt? {
+        guard scripts.contains(where: \.findsResonance), model.capabilities.beatToBeat else { return nil }
+        guard model.finder.estimate != nil else { return model.resonance == nil ? .find : nil }
+        return model.finder.isSettled ? .settled : .recheck
+    }
+
+    /// The scripts this app offers, in menu order, each finder script as `FinderStatus.nextScript`:
+    /// the sweep until there is an estimate, then a re-check around it (straplog-u0h.4).
+    public var menu: [TrainingScript] {
+        scripts.map { $0.findsResonance ? model.finder.nextScript : $0 }
+    }
+
+    /// The scripts this app is built with; `menu` is what it offers now.
+    private let scripts: [TrainingScript]
 
     private let model: RecorderModel
     /// Said when the sensor is not connected, e.g. `Armband not connected.`
@@ -118,8 +139,12 @@ public final class TrainingRunner {
             await model.stop(.save)
             let finished = model.lastFinished?.id == id ? model.lastFinished : nil
             outcome = finished == nil ? "Finished, but the recording may not have saved." : "Saved."
-            let ranking = script.findsResonance && model.capabilities.beatToBeat ? finished?.resonance : nil
-            if ranking != nil, finished.flatMap(ResonanceResult.init) != nil { try? model.adoptFinderEstimate() }
+            let finds = script.findsResonance && model.capabilities.beatToBeat
+            let ranking = finds ? finished?.resonance : nil
+            if finds, finished != nil {
+                try? await model.adoptFinderEstimate()
+                outcome = Self.finderOutcome(model.finder, recordingId: id)
+            }
             voice.say(finished == nil ? "Done, but check the phone." : Self.doneLine(ranking))
         } catch {
             // In a fresh task: a cancelled one makes GRDB's async reads throw, losing the save.
@@ -140,6 +165,13 @@ public final class TrainingRunner {
         let rates = span.lowerBound == span.upperBound ? "at \(SpokenRate.words(span.lowerBound))"
             : "from \(SpokenRate.words(span.lowerBound)) to \(SpokenRate.words(span.upperBound))"
         return "Done. Largest swing \(rates). Recording saved."
+    }
+
+    /// What the tile shows after a finder run: the pooled estimate when the run counted in it,
+    /// else why it did not.
+    static func finderOutcome(_ finder: FinderStatus, recordingId id: Int64) -> String {
+        if let reason = finder.run(recording: id)?.verdict.reason { return "Saved, not counted: \(reason)." }
+        return finder.estimate?.summary ?? "Saved."
     }
 
     private func abort(recordingId id: Int64) async {

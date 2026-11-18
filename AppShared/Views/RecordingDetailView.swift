@@ -49,6 +49,11 @@ struct RecordingDetailView: View {
             }
             if model.capabilities.beatToBeat, let ranking = detail.resonance {
                 Section("Resonance") {
+                    if let run = model.finder.run(recording: id) {
+                        FinderResultView(finder: model.finder, prompt: nil)
+                        Text(Formats.finderRun(run)).font(.footnote)
+                            .accessibilityIdentifier("finderRunVerdict")
+                    }
                     Text(Formats.resonanceBest(ranking)).font(.subheadline.bold())
                         .accessibilityIdentifier("resonanceBest")
                     if let warning = Formats.resonanceWarning(ranking) {

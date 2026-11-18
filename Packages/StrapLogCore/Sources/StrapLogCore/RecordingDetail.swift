@@ -11,10 +11,12 @@ public struct RecordingDetail: Sendable {
     /// The pacer rates ranked by swing; nil with fewer than two rates (`ResonanceRanking`).
     public var resonance: ResonanceRanking? { ResonanceRanking(rsa.filter { !isWarmUp($0.run) }) }
 
-    /// Whether `run` began under the warm-up step's marker, the latest marker before it
-    /// (`TrainingScript.warmUpLabel`): a warm-up is paced but not scored.
+    /// Whether `run` began under the warm-up step's marker, the latest script step's marker
+    /// before it (`TrainingScript.warmUpLabel`): a warm-up is paced but not scored. A marker you
+    /// added by hand during the lead-in does not hide the step.
     func isWarmUp(_ run: PacerRun) -> Bool {
-        markers.last { $0.atMs <= run.startMs }?.label == TrainingScript.warmUpLabel
+        markers.last { $0.atMs <= run.startMs && TrainingScript.isFinderStep(label: $0.label) }?.label
+            == TrainingScript.warmUpLabel
     }
     /// The beats replayed through the live analysis, so the detail chart draws what the
     /// recording screen drew. Keeps the whole recording, however long.

@@ -71,6 +71,9 @@ public final class RecorderModel {
     /// Your resonance rate (`recordResonance`, `useResonance`), remembered in
     /// `PacerSettings.resonanceKey`.
     public private(set) var resonance: ResonanceResult?
+    /// The finder's pooled estimate, whether it has settled, and every recent run's verdict;
+    /// replayed from the recordings, so reloaded (`adoptFinderEstimate`) when they change.
+    public private(set) var finder = FinderStatus.empty
     public private(set) var recordings: [RecordingSummary] = []
     public private(set) var lastSnapshot: URL?
     /// The recording that just stopped, for Home's summary card; cleared by the next Start.
@@ -165,7 +168,7 @@ public final class RecorderModel {
             if let id = try await session.resumeIfOpen() { try loadActive(id) }
             try refreshRecordings()
             try refreshRecentNotes()
-            try adoptFinderResultIfNone()
+            try await adoptFinderResultIfNone()
         }
         publishStatus()
     }
@@ -367,16 +370,23 @@ public final class RecorderModel {
         result.save(to: defaults)
     }
 
-    /// With no resonance rate kept, takes the pooled finder estimate's rate.
-    private func adoptFinderResultIfNone() throws {
-        guard resonance == nil else { return }
-        try adoptFinderEstimate()
+    /// Reloads `finder`; with no resonance rate kept, takes the pooled estimate's rate.
+    private func adoptFinderResultIfNone() async throws {
+        try await reloadFinder()
+        guard resonance == nil, let estimate = finder.estimate else { return }
+        recordResonance(ResonanceResult(estimate))
     }
 
-    /// Keeps the rate of the estimate pooled over every finder recording, replacing any kept
-    /// one (a finder run just finished); nothing when no finder run ranks reliably.
-    public func adoptFinderEstimate() throws {
-        guard let estimate = try database.writer.read({ try ResonanceEstimate.load(db: $0) }) else { return }
+    private func reloadFinder() async throws {
+        finder = try await database.writer.read { try FinderStatus.load(db: $0) }
+    }
+
+    /// Reloads `finder` and keeps the rate of its estimate pooled over every finder recording,
+    /// replacing any kept one (a finder run just finished); the rate is left alone when no
+    /// finder run ranks reliably.
+    public func adoptFinderEstimate() async throws {
+        try await reloadFinder()
+        guard let estimate = finder.estimate else { return }
         recordResonance(ResonanceResult(estimate))
     }
 
@@ -412,7 +422,7 @@ public final class RecorderModel {
             for directory in folders { try await session.reindex(directory) }
             try refreshRecordings()
             try refreshRecentNotes()
-            try adoptFinderResultIfNone()
+            try await adoptFinderResultIfNone()
         }
     }
 
@@ -434,6 +444,7 @@ public final class RecorderModel {
             }
             try refreshRecordings()
             try refreshRecentNotes()
+            try await reloadFinder()
         }
     }
 

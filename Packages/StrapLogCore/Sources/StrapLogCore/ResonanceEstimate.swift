@@ -7,18 +7,22 @@ import HRVKit
 /// normalised to that run's own top swing (1 = its best rate), so a run with a big swing does not
 /// outweigh a quiet one, then each rate's median over the runs that measured it is ranked like a
 /// single run (`ResonanceRanking`: the range within `rangeFraction` of the top, its center).
-/// No table: the recordings are the store, and `SnapshotImport` brings them back.
+/// No table: the recordings are the store, and `SnapshotImport` brings them back; `FinderStatus`
+/// reads them.
 public struct ResonanceEstimate: Sendable, Equatable {
     /// One finder run's contribution: its ranking and when and where its recording started.
     public struct Run: Sendable, Equatable {
         public let ranking: ResonanceRanking
         public let foundAtMs: Int64
         public let tzOffsetS: Int
+        /// Whether it swept the whole range (`TrainingScript.resonance`), not a re-check of three rates.
+        public let isSweep: Bool
 
-        public init(ranking: ResonanceRanking, foundAtMs: Int64, tzOffsetS: Int) {
+        public init(ranking: ResonanceRanking, foundAtMs: Int64, tzOffsetS: Int, isSweep: Bool = true) {
             self.ranking = ranking
             self.foundAtMs = foundAtMs
             self.tzOffsetS = tzOffsetS
+            self.isSweep = isSweep
         }
     }
 
@@ -65,45 +69,25 @@ public struct ResonanceEstimate: Sendable, Equatable {
         tzOffsetS = latest.tzOffsetS
     }
 
-    /// The estimate from every finished resonance-finder recording in `db`; nil when none ranks
-    /// reliably.
-    public static func load(db: Database) throws -> ResonanceEstimate? {
-        ResonanceEstimate(try reliableRuns(db: db, limit: maxRuns))
-    }
-
-    /// Whether the last three runs left the pooled rate where it was: the estimate after each of
-    /// them, and before the first, all give one rate (straplog-u0h.3). Needs four reliable runs.
-    public static func isSettled(db: Database) throws -> Bool {
-        isSettled(try reliableRuns(db: db, limit: maxRuns + settledAfterRuns))
-    }
-
     /// Runs that leave the rate unchanged before the app says it is settled and stops prompting.
     public static let settledAfterRuns = 3
 
-    /// `runs` newest first, reliable ones only.
+    /// Whether the last three runs left the pooled rate where it was: the estimate after each of
+    /// them, and before the first, all give one rate (straplog-u0h.3). Needs four reliable runs,
+    /// one of them a full sweep: a re-check normalises to its own top of three rates, so
+    /// re-checks alone could agree with each other without ever seeing the rest of the curve.
+    /// `runs` newest first.
     static func isSettled(_ runs: [Run]) -> Bool {
         let reliable = runs.filter(\.ranking.isReliable)
-        guard reliable.count > settledAfterRuns else { return false }
+        guard reliable.count > settledAfterRuns, reliable.prefix(settledAfterRuns + 1).contains(where: \.isSweep)
+        else { return false }
         let rates = (0...settledAfterRuns).map { ResonanceEstimate(Array(reliable.dropFirst($0)))?.rate }
         return rates.allSatisfy { $0 != nil && $0 == rates[0] }
     }
 
-    /// The newest `limit` reliable runs among the finished finder recordings in `db`, found by
-    /// their opening marker (`training`, noted `resonance …`: the sweep and the re-check).
-    private static func reliableRuns(db: Database, limit: Int) throws -> [Run] {
-        let ids = try Int64.fetchAll(db, sql: """
-            SELECT r.id FROM recording r JOIN event e ON e.recording_id = r.id
-            WHERE e.kind = 'marker' AND e.label = ? AND e.note LIKE ? AND r.ended_at_ms IS NOT NULL
-            ORDER BY r.started_at_ms DESC
-            """, arguments: [TrainingScript.introLabel, TrainingScript.resonance.name + " %"])
-        var runs: [Run] = []
-        for id in ids {
-            guard let detail = try RecordingDetail.load(id, db: db), let ranking = detail.resonance,
-                  ranking.isReliable else { continue }
-            runs.append(Run(ranking: ranking, foundAtMs: detail.recording.startedAtMs,
-                            tzOffsetS: detail.recording.tzOffsetS))
-            if runs.count == limit { break }
-        }
-        return runs
+    /// The estimate on one line, e.g. `5.0 /min (4.5–5.5) · 5 runs`.
+    public var summary: String {
+        let span = range.lowerBound == range.upperBound ? "" : String(format: " (%.1f–%.1f)", range.lowerBound, range.upperBound)
+        return String(format: "%.1f /min", rate) + span + " · \(runs) " + (runs == 1 ? "run" : "runs")
     }
 }

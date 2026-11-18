@@ -112,7 +112,7 @@ struct TrainingRunnerTests {
         }
         let rec = try #require(try read { try Recording.fetchOne($0) })
         #expect(rec.name == "resonance finder")
-        #expect(runner.outcome == "Saved.")
+        #expect(runner.outcome == "Saved, not counted: too few breaths measured.", "no beats: the run is on the list, unranked")
         #expect(voice.texts.last == "Done. Recording saved.", "no beats, no ranking: the plain ending")
     }
 
@@ -121,7 +121,8 @@ struct TrainingRunnerTests {
         await connect()
         let sleeper = BreathingSleeper(clock: clock, model: model) { 12 - 4 * abs($0 - 5.5) }
         let runner = await run(.resonance, sleeper: sleeper)
-        #expect(runner.outcome == "Saved.")
+        #expect(runner.outcome == model.finder.estimate?.summary, "the tile shows the estimate, not 'Saved.'")
+        #expect(runner.outcome == "5.5 /min · 1 run")
         #expect(model.lastFinished?.resonance?.best.rate == 5.5)
         #expect(voice.texts.last == "Done. Largest swing at five and a half. Recording saved.")
         let rec = try #require(model.lastFinished?.recording)
@@ -129,7 +130,8 @@ struct TrainingRunnerTests {
         #expect(model.resonance == found, "the answer becomes your rate")
         #expect(ResonanceResult.load(from: defaults) == found, "across relaunches")
         #expect(model.pacerRate == BreathingPacer.defaultRate, "the pacer's rate waits for 'Use'")
-        #expect(!runner.promptsFinder)
+        #expect(runner.finderPrompt == .recheck, "one run: re-check next, not settled")
+        #expect(runner.menu.contains { $0.name == "resonance recheck" } && !runner.menu.contains(.resonance))
     }
 
     @Test("the warm-up is paced and recorded but never scored: its run is not in the ranking")
@@ -144,6 +146,30 @@ struct TrainingRunnerTests {
         let ranking = try #require(detail.resonance)
         let scored = try #require(detail.rsa.first { $0.run.stamp.breathsPerMinute == 6 && !detail.isWarmUp($0.run) })
         #expect(ranking.entries.first { $0.rate == 6 }?.windows == scored.block.fits.count, "only the scored 6")
+    }
+
+    @Test("a marker added by hand in the warm-up's lead-in does not make the warm-up scored; a run with no end marker never pools")
+    func handMarkerAndEndMarker() async throws {
+        await connect()
+        let sleeper = BreathingSleeper(clock: clock, model: model) { 12 - 4 * abs($0 - 5.5) }
+        _ = await run(.resonance, sleeper: sleeper)
+        let id = try #require(model.lastFinished?.id)
+        let before = try #require(model.finder.estimate)
+        // A hand marker logged just after the warm-up's pacer started, so it is the latest marker before that run.
+        let start = try #require(try read { try Int64.fetchOne($0, sql: "SELECT MIN(at_ms) FROM event WHERE kind = 'pacer_start'") })
+        try await database.writer.write { db in
+            var hand = RecordingEvent(recordingId: id, atMs: start, kind: .marker, label: "coffee")
+            try hand.insert(db)
+        }
+        let detail = try #require(try read { try RecordingDetail.load(id, db: $0) })
+        #expect(detail.isWarmUp(detail.rsa[0].run), "the warm-up is still the warm-up")
+        #expect(detail.resonance?.entries.first { $0.rate == 6 }?.windows
+                == model.lastFinished?.resonance?.entries.first { $0.rate == 6 }?.windows)
+        #expect(try read { try FinderStatus.load(db: $0) }.estimate?.runs == before.runs)
+        try await database.writer.write { try $0.execute(sql: "DELETE FROM event WHERE label = 'end'") }
+        let after = try read { try FinderStatus.load(db: $0) }
+        #expect(after.estimate == nil)
+        #expect(after.runs.map(\.verdict) == [.stoppedEarly])
     }
 
     @Test("a calibration run ranks its rates on the detail screen but does not claim your rate")
@@ -189,10 +215,12 @@ struct TrainingRunnerTests {
         let band = TrainingRunner(model: model, voice: voice, device: "armband", scripts: [.calibration, .rehearsal],
                                   clock: clock)
         await connect()
-        #expect(strap.promptsFinder)
-        #expect(!band.promptsFinder, "an app without the finder never prompts it")
+        #expect(strap.finderPrompt == .find)
+        #expect(strap.menu == [.resonance])
+        #expect(band.finderPrompt == nil, "an app without the finder never prompts it")
+        #expect(band.menu == [.calibration, .rehearsal])
         model.recordResonance(ResonanceResult(rate: 6, foundAtMs: 0, tzOffsetS: 0))
-        #expect(!strap.promptsFinder)
+        #expect(strap.finderPrompt == nil, "a rate picked by hand, no finder run behind it")
         let armband = FakeHeartSource(clock: clock, script: [.emit(.connected(deviceId: "band", firmware: nil))])
         let fresh = try #require(UserDefaults(suiteName: "training-\(UUID())"))
         let armModel = RecorderModel(database: database, exports: ExportFolder(local: try scratchDirectory()),
@@ -200,7 +228,7 @@ struct TrainingRunnerTests {
         await armModel.consume(HeartSourceSpy(armband, capabilities: SensorCapabilities(beatToBeat: false)))
         let armRunner = TrainingRunner(model: armModel, voice: voice, device: "armband", scripts: [.resonance],
                                        clock: clock)
-        #expect(!armRunner.promptsFinder, "no prompt without beat-accurate RR")
+        #expect(armRunner.finderPrompt == nil, "no prompt without beat-accurate RR")
     }
 
     @Test("a finder run ends by saying the range of rates with the largest swing, or that it is not kept")

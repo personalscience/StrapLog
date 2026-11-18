@@ -56,6 +56,14 @@ public struct TrainingScript: Sendable, Equatable {
     public static let warmUpLabel = "warmup"
     /// The label of the marker logged when a run stops early.
     public static let abortedLabel = "aborted"
+    /// The prefix of a finder step's label for a scored rate (`follow_5.5`).
+    public static let followPrefix = "follow_"
+
+    /// Whether `label` is one a finder script's own steps log, not a marker you added by hand.
+    public static func isFinderStep(label: String?) -> Bool {
+        guard let label else { return false }
+        return label == introLabel || label == warmUpLabel || label.hasPrefix(followPrefix)
+    }
 
     private static func intro(_ text: String) -> TrainingStep {
         .quiet(introLabel, say: text, seconds: 10)
@@ -112,7 +120,7 @@ public struct TrainingScript: Sendable, Equatable {
     private static func finderSteps(intro line: String, rates: [Double]) -> [TrainingStep] {
         [intro(line), warmUp] + rates.map { rate in
             let said = SpokenRate.words(rate)
-            return .paced(String(format: "follow_%g", rate), say: said.prefix(1).uppercased() + said.dropFirst() + ".",
+            return .paced(followPrefix + String(format: "%g", rate), say: said.prefix(1).uppercased() + said.dropFirst() + ".",
                           rate: rate, seconds: 120)
         }
     }

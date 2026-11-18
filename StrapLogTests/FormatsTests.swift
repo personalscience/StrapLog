@@ -239,4 +239,14 @@ struct FormatsTests {
         let east = ResonanceResult(rate: 6, foundAtMs: 1_763_200_000_000, tzOffsetS: 54_000)
         #expect(Formats.resonanceRate(east) == "Your rate: 6.0/min · found Nov 16")
     }
+
+    @Test("a finder run in the list: when, which protocol, and whether it counted and why not")
+    func finderRun() {
+        let counted = FinderStatus.Run(recordingId: 1, foundAtMs: 1_763_200_000_000, tzOffsetS: -28_800, isSweep: true, verdict: .counted)
+        #expect(Formats.finderRun(counted) == "Nov 15 · sweep · counted")
+        let dropped = FinderStatus.Run(recordingId: 2, foundAtMs: 1_763_200_000_000, tzOffsetS: -28_800, isSweep: false,
+                                       verdict: .lowSync(0.41))
+        #expect(Formats.finderRun(dropped) == "Nov 15 · re-check · not counted: heart rate barely followed the breath (sync 41%)")
+        #expect(Formats.finderBarRate(.init(rate: 5.5, share: 1, inRange: true, isCenter: true)) == "5.5")
+    }
 }
