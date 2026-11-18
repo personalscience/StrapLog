@@ -96,6 +96,19 @@ struct RSASummaryTests {
         #expect(RSASummary.of([run], tEndMs: [], rrMs: []).isEmpty)
         let long = PacerRun(stamp: PacerStamp(note: "6.0/min")!, startMs: 1_000, stopMs: 40_000)
         let s = RSASummary.of([long], tEndMs: beats, rrMs: beats.map { _ in 1_000 })
-        #expect(s.first?.block.breaths.count == 2, "breaths at 11–21 and 21–31 s; 31–41 runs past the stop")
+        #expect(s.first?.block.breaths.count == 1, "settles 2 breaths (to 21 s); 21–31 s is whole, 31–41 runs past the stop")
+    }
+
+    @Test("settling is two breaths on the pacer's grid: milliseconds of jitter between start and t0 cannot move it")
+    func settleOnTheGrid() {
+        let period = 60.0 / 4.5
+        for jitterS in [0.0, 0.001, 0.003, -0.001] {
+            let run = PacerRun(stamp: PacerStamp(breathsPerMinute: 4.5, inhaleS: period / 2, exhaleS: period / 2, t0Ms: 100_000),
+                               startMs: 100_000 + Int64(jitterS * 1000), stopMs: 400_000)
+            #expect(abs(RSASummary.settledFromS(run, originS: 100, startS: 100 + jitterS) - (100 + 2 * period)) < 1e-9)
+        }
+        let late = PacerRun(stamp: PacerStamp(breathsPerMinute: 4.5, inhaleS: period / 2, exhaleS: period / 2, t0Ms: 100_000),
+                            startMs: 100_000 + Int64(3 * period * 1000) + 2, stopMs: 400_000)
+        #expect(abs(RSASummary.settledFromS(late, originS: 100, startS: 100 + 3 * period + 0.002) - (100 + 5 * period)) < 1e-9)
     }
 }

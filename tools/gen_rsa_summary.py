@@ -3,7 +3,7 @@
 # ///
 """Writes Tests/fixtures/rsa-calibration-summary.json (straplog-9fr.6): straplog-py's
 `rsa.runs` over the rsa-calibration fixture's followed steps, one pacer run per step with a
-real pacer (start = the reference window's start - SETTLE_MS, stop = its end). StrapLogCore's
+real pacer (start = the reference window's start - SETTLE_BREATHS breaths, stop = its end). StrapLogCore's
 `RSASummaryTests` and straplog-py's `test_rsa` both check against it, which is what holds the
 app and the Python reader to the same numbers.
 
@@ -17,7 +17,8 @@ from straplog import rsa
 fixtures = Path(__file__).resolve().parent.parent / "Tests/fixtures"
 fx = json.loads((fixtures / "rsa-calibration.json").read_text())
 steps = [s for s in fx["steps"] if s["pacer"]]
-sessions = [{"start_ms": s["reference"]["from_ms"] - rsa.SETTLE_MS, "stop_ms": s["reference"]["to_ms"],
+sessions = [{"start_ms": s["reference"]["from_ms"]
+                         - round(rsa.SETTLE_BREATHS * 60_000 / s["pacer"]["breaths_per_minute"]), "stop_ms": s["reference"]["to_ms"],
              "rate": s["pacer"]["breaths_per_minute"], "t0_ms": s["pacer"]["t0_ms"]} for s in steps]
 runs = rsa.runs(fx["t_end_ms"], fx["rr_ms"], sessions, end_ms=fx["t_end_ms"][-1])
 keys = ("start_ms", "stop_ms", "rate", "t0_ms", "breaths", "breaths_valid", "windows", "windows_fitted",

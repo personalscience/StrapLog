@@ -30,8 +30,14 @@ public struct ResonanceRanking: Sendable, Equatable {
     }
 
     /// A rate is in the range when its swing is no more than this fraction below the top swing.
-    /// Rik's three clean runs (261115-1528, -1647, 261116-2030) put 1–2 rates within it.
-    public static let rangeFraction = 0.05
+    /// A rate's median swing carries about 9% standard error from step to step (independent
+    /// half-steps of Rik's five finder runs differ by a median 12%), so a closer margin than this
+    /// is noise (straplog-u0h.1).
+    public static let rangeFraction = 0.10
+    /// A rate with fewer valid breaths than this, pooled over its runs, is left out: a handful
+    /// of windows says nothing about it (straplog-u0h.1). A 2 min step at 4.5 /min, after
+    /// settling, leaves about 6.
+    public static let minValidBreaths = 6
     /// The lowest pooled median sync for a trustworthy run. Clean runs read 0.84–0.87;
     /// 261117-0438, barely entrained at 7–6 /min, read 0.41.
     public static let minSync = 0.6
@@ -67,9 +73,15 @@ public struct ResonanceRanking: Sendable, Equatable {
     /// Nil unless at least two rates have a fitted window: one rate ranks nothing.
     public init?(_ summaries: [RSASummary]) {
         var fits: [Double: [CosinorFit]] = [:]
-        for s in summaries { fits[s.run.stamp.breathsPerMinute, default: []] += s.block.fits }
+        var validBreaths: [Double: Int] = [:]
+        for s in summaries {
+            let rate = s.run.stamp.breathsPerMinute
+            fits[rate, default: []] += s.block.fits
+            validBreaths[rate, default: 0] += s.block.validBreaths
+        }
         let entries = fits.compactMap { rate, fits -> Entry? in
-            guard let swing = RSABlock.median(fits.map(\.swing)),
+            guard validBreaths[rate, default: 0] >= Self.minValidBreaths,
+                  let swing = RSABlock.median(fits.map(\.swing)),
                   let sync = RSABlock.median(fits.map(\.sync)) else { return nil }
             return Entry(rate: rate, swing: swing, sync: sync, windows: fits.count)
         }

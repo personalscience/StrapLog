@@ -1,3 +1,4 @@
+import HRVKit
 import Testing
 @testable import StrapLogCore
 
@@ -51,7 +52,7 @@ struct ResonanceRankingTests {
     static let run0438 = run([(7, 4.65, 0.24, 8), (6.5, 4.69, 0.19, 7), (6, 5.45, 0.38, 7),
                               (5.5, 8.60, 0.43, 6), (5, 11.05, 0.70, 5), (4.5, 10.72, 0.51, 4)], sync: 0.41)
 
-    @Test("the answer spans the rates within 5% of the top swing and those between, with a center rate for the pacer")
+    @Test("the answer spans the rates within 10% of the top swing and those between, with a center rate for the pacer")
     func range() {
         #expect(Self.run1528.span == 4.5...5.5, "4.5 at 95% of 5.5's swing")
         #expect(Self.run1528.range.map(\.rate) == [5.5, 4.5, 5], "5 at 92% is inside the span, so in range")
@@ -59,10 +60,24 @@ struct ResonanceRankingTests {
         #expect(Self.run1528.center.rate == 5, "the middle of 4.5–5.5")
         #expect(Self.run1647.span == 5...5.5)
         #expect(Self.run1647.center.rate == 5, "5 and 5.5 tie for the middle; 5 swung more")
-        #expect(Self.run2030.span == 6.5...6.5, "7 at 94% stays out")
-        #expect(Self.run2030.center.rate == 6.5)
+        #expect(Self.run2030.span == 6.5...7, "7 at 94% is in; 6 at 88% stays out")
+        #expect(Self.run2030.center.rate == 6.5, "6.5 and 7 tie for the middle; 6.5 swung more")
         #expect(Self.run1647.range.map(\.rate) == [5, 5.5])
-        #expect(Self.run2030.range.map(\.rate) == [6.5])
+        #expect(Self.run2030.range.map(\.rate) == [6.5, 7])
+    }
+
+    @Test("a rate with under 6 valid breaths is left out; two rates are still needed")
+    func fewBreaths() throws {
+        let followed = try Self.followed()
+        let full = try #require(ResonanceRanking(followed))
+        let few = followed.map { s -> RSASummary in
+            guard s.run.stamp.breathsPerMinute == 4.5 else { return s }
+            return RSASummary(run: s.run, block: RSABlock([], periodS: 60 / 4.5, originS: 0, fromS: 0, toS: 0))
+        }
+        let ranking = try #require(ResonanceRanking(few))
+        #expect(full.entries.contains { $0.rate == 4.5 })
+        #expect(!ranking.entries.contains { $0.rate == 4.5 }, "no breaths, no entry")
+        #expect(ranking.entries.count == full.entries.count - 1)
     }
 
     @Test("an exact tie is a two-rate range, centered on the faster rate")

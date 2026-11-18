@@ -191,7 +191,10 @@ struct TrainingRunnerTests {
         typealias R = ResonanceRankingTests
         #expect(TrainingRunner.doneLine(R.run1528)
                 == "Done. Largest swing from four and a half to five and a half. Recording saved.")
-        #expect(TrainingRunner.doneLine(R.run2030) == "Done. Largest swing at six and a half. Recording saved.")
+        #expect(TrainingRunner.doneLine(R.run2030)
+                == "Done. Largest swing from six and a half to seven. Recording saved.")
+        let one = R.run([(6, 9, 0.9, 6), (6.5, 12, 0.9, 6), (7, 8, 0.9, 6)], sync: 0.9)
+        #expect(TrainingRunner.doneLine(one) == "Done. Largest swing at six and a half. Recording saved.")
         #expect(TrainingRunner.doneLine(R.run0438) == "Done. Heart rate barely followed the breath, "
                 + "so this run is not kept as your rate. Recording saved.")
         #expect(TrainingRunner.doneLine(nil) == "Done. Recording saved.")
