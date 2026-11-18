@@ -367,11 +367,17 @@ public final class RecorderModel {
         result.save(to: defaults)
     }
 
-    /// With no resonance rate kept, takes the latest finder recording's answer (`latestFinder`).
+    /// With no resonance rate kept, takes the pooled finder estimate's rate.
     private func adoptFinderResultIfNone() throws {
-        guard resonance == nil, let found = try database.writer.read({ try ResonanceResult.latestFinder(db: $0) })
-        else { return }
-        recordResonance(found)
+        guard resonance == nil else { return }
+        try adoptFinderEstimate()
+    }
+
+    /// Keeps the rate of the estimate pooled over every finder recording, replacing any kept
+    /// one (a finder run just finished); nothing when no finder run ranks reliably.
+    public func adoptFinderEstimate() throws {
+        guard let estimate = try database.writer.read({ try ResonanceEstimate.load(db: $0) }) else { return }
+        recordResonance(ResonanceResult(estimate))
     }
 
     /// Makes `result` your resonance rate and the pacer's rate ('Use X/min').

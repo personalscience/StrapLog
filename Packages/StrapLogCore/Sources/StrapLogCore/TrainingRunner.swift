@@ -115,7 +115,7 @@ public final class TrainingRunner {
             let finished = model.lastFinished?.id == id ? model.lastFinished : nil
             outcome = finished == nil ? "Finished, but the recording may not have saved." : "Saved."
             let ranking = script.findsResonance && model.capabilities.beatToBeat ? finished?.resonance : nil
-            if ranking != nil, let result = finished.flatMap(ResonanceResult.init) { model.recordResonance(result) }
+            if ranking != nil, finished.flatMap(ResonanceResult.init) != nil { try? model.adoptFinderEstimate() }
             voice.say(finished == nil ? "Done, but check the phone." : Self.doneLine(ranking))
         } catch {
             // In a fresh task: a cancelled one makes GRDB's async reads throw, losing the save.

@@ -1,0 +1,66 @@
+import Testing
+@testable import StrapLogCore
+
+/// The finder's answer pooled across runs (straplog-u0h.2).
+@Suite("ResonanceEstimate")
+struct ResonanceEstimateTests {
+    typealias R = ResonanceRankingTests
+
+    static func run(_ ranking: ResonanceRanking, at ms: Int64) -> ResonanceEstimate.Run {
+        .init(ranking: ranking, foundAtMs: ms, tzOffsetS: -28_800)
+    }
+
+    /// Rik's runs, newest first (261117-0438 was barely entrained and does not count).
+    static let runs = [run(R.run0438, at: 4), run(R.run2030, at: 3), run(R.run1647, at: 2), run(R.run1528, at: 1)]
+
+    @Test("three reliable runs pool to 5–6 /min, centered on 5.5, though their own winners were 5.5, 5 and 6.5")
+    func pools() throws {
+        let e = try #require(ResonanceEstimate(Self.runs))
+        #expect(e.runs == 3, "the low-sync run is out")
+        #expect(e.range == 5...6)
+        #expect(e.rate == 5.5)
+        #expect(e.foundAtMs == 3, "the newest run that counted")
+        #expect(e.pooled.best.swing == e.pooled.entries.map(\.swing).max())
+        let share = try #require(e.pooled.entries.first { $0.rate == 5.5 }).swing
+        #expect(abs(share - 0.974) < 0.001, "median of 1, 0.974 and 0.719 of each run's top")
+    }
+
+    @Test("a run's size does not matter: scaling one run's swings changes nothing")
+    func normalised() throws {
+        let big = ResonanceRanking(entries: R.run1647.entries.map { .init(rate: $0.rate, swing: $0.swing * 10,
+                                                                          sync: $0.sync, windows: $0.windows) },
+                                   sync: R.run1647.sync)
+        let a = try #require(ResonanceEstimate(Self.runs))
+        let b = try #require(ResonanceEstimate([Self.run(R.run2030, at: 3), Self.run(big, at: 2), Self.run(R.run1528, at: 1)]))
+        #expect(a.pooled.entries.map(\.swing).map { ($0 * 1000).rounded() }
+                == b.pooled.entries.map(\.swing).map { ($0 * 1000).rounded() })
+    }
+
+    @Test("only the newest eight reliable runs count")
+    func newestEight() throws {
+        let old = (0..<8).map { Self.run(R.run1528, at: Int64($0)) }
+        let e = try #require(ResonanceEstimate([Self.run(R.run2030, at: 100)] + old + [Self.run(R.run1647, at: -1)]))
+        #expect(e.runs == ResonanceEstimate.maxRuns)
+        #expect(e.foundAtMs == 100)
+    }
+
+    @Test("nothing reliable, no runs, or a single rate pooled: no estimate")
+    func nothing() {
+        #expect(ResonanceEstimate([]) == nil)
+        #expect(ResonanceEstimate([Self.run(R.run0438, at: 1)]) == nil)
+    }
+
+    @Test("a rate one run lacks is pooled over the runs that measured it")
+    func missingRate() throws {
+        let short = ResonanceRanking(entries: R.run1528.entries.filter { $0.rate != 4.5 }, sync: R.run1528.sync)
+        let e = try #require(ResonanceEstimate([Self.run(short, at: 2), Self.run(R.run1647, at: 1)]))
+        #expect(e.pooled.entries.count == 6)
+        #expect(e.pooled.entries.first { $0.rate == 4.5 }?.windows == 4, "only 1647 measured it")
+    }
+
+    @Test("the kept result is the estimate's rate and latest run")
+    func result() throws {
+        let e = try #require(ResonanceEstimate(Self.runs))
+        #expect(ResonanceResult(e) == ResonanceResult(rate: 5.5, foundAtMs: 3, tzOffsetS: -28_800))
+    }
+}
