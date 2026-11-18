@@ -14,56 +14,55 @@ import SwiftUI
 struct PacerScreen: View {
     let model: RecorderModel
     var training: TrainingRunner?
-    @AppStorage(PacerSettings.soundKey) private var soundOn = false
 
     var body: some View {
+        let display = BreathingSessionDisplay(model: model, trainingRuns: training?.isRunning == true,
+                                              device: AppBrand.current.device)
         ScrollView {
             VStack(spacing: 20) {
                 if let training { TrainingPanel(runner: training) }
-                if let pacer = model.pacer {
-                    PacerRunningView(model: model, pacer: pacer, trainingRuns: trainingRuns)
-                } else if !trainingRuns {
-                    PacerSetupView(model: model)
+                if let pacer = display.pacer {
+                    PacerRunningView(model: model, pacer: pacer, display: display)
+                } else if display.showsSetup {
+                    PacerSetupView(model: model, display: display)
                 }
-                if model.rsaShown, let pacer = model.pacer {
+                if display.showsRSA, let pacer = display.pacer {
                     RSAPanel(reading: model.rsa, pacer: pacer, connected: model.link.isConnected)
                 }
-                if model.ecgShown {
-                    if model.ecg.isEmpty {
-                        Text(model.link.isConnected ? "Waiting for ECG…" : "ECG needs the \(AppBrand.current.device) connected")
+                if display.showsECG {
+                    if let waiting = display.ecgWaiting {
+                        Text(waiting)
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, minHeight: 110)
                             .accessibilityIdentifier("ecgWaiting")
                     } else {
-                        EcgStripView(trace: model.ecg, pacer: model.pacer)
+                        EcgStripView(trace: model.ecg, pacer: display.pacer)
                     }
                 }
-                Toggle("Sound", isOn: $soundOn)
+                Toggle("Sound", isOn: .init(get: { model.pacerSound }, set: { model.setPacerSound($0) }))
                     .accessibilityIdentifier("pacerSound")
-                if model.capabilities.ecg {
+                if display.offersECG {
                     Toggle(isOn: .init(get: { model.ecgOn }, set: { model.setECG($0) })) {
                         Text("Heartbeat (ECG)")
-                        Text("The \(AppBrand.current.device)'s live ECG, with a pulse on each beat")
+                        Text(display.ecgDetail)
                     }
                     .accessibilityIdentifier("pacerECG")
                 }
-                if model.capabilities.beatToBeat {
+                if display.offersRSA {
                     Toggle(isOn: .init(get: { model.rsaOn }, set: { model.setRSA($0) })) {
                         Text("Heart follows breath")
-                        Text("Your heart rate beat by beat against the pacer: how much it swings with each breath, and how closely it follows")
+                        Text(display.rsaDetail)
                     }
                     .accessibilityIdentifier("pacerRSA")
                 }
                 Toggle(isOn: .init(get: { model.breathOn }, set: { model.setBreath($0) })) {
                     Text("My breath")
-                    Text("The flower follows your breathing, read by the \(AppBrand.current.device); the dashed ring is the pacer")
+                    Text(display.breathDetail)
                 }
                 .accessibilityIdentifier("pacerBreath")
             }
             .padding()
         }
     }
-
-    private var trainingRuns: Bool { training?.isRunning == true }
 }

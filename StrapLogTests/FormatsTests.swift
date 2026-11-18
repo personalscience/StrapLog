@@ -195,11 +195,11 @@ struct FormatsTests {
         let run = PacerRun(stamp: try #require(PacerStamp(note: "6.0/min in5.0 out5.0 t0=0")), startMs: 0, stopMs: 70_000)
         let s = try #require(RSASummary.of([run], tEndMs: tEnd, rrMs: rr).first)
         #expect(Formats.rsaRunTitle(s) == "6.0/min · 1:10")
-        #expect(Formats.rsaRunResult(s) == "swing 10.0 bpm · sync 100% · 6/6 breaths")
+        #expect(Formats.rsaRunResult(s) == "swing 10.0 bpm · sync 100% · 5/5 breaths")   // 2 settling breaths skipped
         #expect(Formats.rsaRunPeak(s) == "HR peaks 1.0 s into the out-breath")
         let short = PacerRun(stamp: run.stamp, startMs: 0, stopMs: 40_000)
         let few = try #require(RSASummary.of([short], tEndMs: tEnd, rrMs: rr).first)
-        #expect(Formats.rsaRunResult(few) == "no fit · 3/3 breaths")
+        #expect(Formats.rsaRunResult(few) == "no fit · 2/2 breaths")
         #expect(Formats.rsaRunPeak(few) == nil)
     }
 

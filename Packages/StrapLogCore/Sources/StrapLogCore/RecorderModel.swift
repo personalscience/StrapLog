@@ -68,6 +68,11 @@ public final class RecorderModel {
     public private(set) var rsa: RSAReading?
     /// The pacer setup's rate (`setPacerRate`), remembered in `PacerSettings.rateKey`.
     public private(set) var pacerRate: Double
+    /// The pacer setup's inhale:exhale ratio (`setPacerRatio`), remembered in `PacerSettings.ratioKey`.
+    public private(set) var pacerRatio: BreathRatio
+    /// Whether the pacer plays its tones (`setPacerSound`), remembered in `PacerSettings.soundKey`,
+    /// where `PacerSounds` reads it at each cue.
+    public private(set) var pacerSound: Bool
     /// Your resonance rate (`recordResonance`, `useResonance`), remembered in
     /// `PacerSettings.resonanceKey`.
     public private(set) var resonance: ResonanceResult?
@@ -157,6 +162,8 @@ public final class RecorderModel {
         self.breathOn = defaults.bool(forKey: PacerSettings.breathKey)
         self.rsaOn = defaults.bool(forKey: PacerSettings.rsaKey)
         self.pacerRate = PacerSettings.rate(in: defaults)
+        self.pacerRatio = PacerSettings.ratio(defaults.string(forKey: PacerSettings.ratioKey))
+        self.pacerSound = defaults.bool(forKey: PacerSettings.soundKey)
         self.resonance = ResonanceResult.load(from: defaults)
         self.session = RecordingSession(database: database, clock: clock, appVersion: appVersion,
                                         markerPresets: markerPresets)
@@ -362,6 +369,18 @@ public final class RecorderModel {
     public func setPacerRate(_ rate: Double) {
         pacerRate = PacerSettings.rate(rate)
         defaults.set(pacerRate, forKey: PacerSettings.rateKey)
+    }
+
+    /// Sets the pacer setup's inhale:exhale ratio, and remembers it.
+    public func setPacerRatio(_ ratio: BreathRatio) {
+        pacerRatio = ratio
+        defaults.set(ratio.rawValue, forKey: PacerSettings.ratioKey)
+    }
+
+    /// Turns the pacer's tones on or off, and remembers it.
+    public func setPacerSound(_ on: Bool) {
+        pacerSound = on
+        defaults.set(on, forKey: PacerSettings.soundKey)
     }
 
     /// Remembers `result` as your resonance rate, leaving the pacer's rate alone.

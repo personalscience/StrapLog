@@ -3,48 +3,43 @@ import SwiftUI
 
 /// The pacer screen while `pacer` runs: the flower (pulsing with Heartbeat on, showing the
 /// measured breath with My breath on), the heart rate, and Stop and Record, which a running
-/// Training run (`trainingRuns`) takes over.
+/// Training run takes over (`BreathingSessionDisplay`).
 struct PacerRunningView: View {
     let model: RecorderModel
     let pacer: BreathingPacer
-    let trainingRuns: Bool
+    let display: BreathingSessionDisplay
 
     private static let diameter: CGFloat = 280
     /// With the RSA panel below, so flower, numbers and trace fit one screen.
     private static let smallDiameter: CGFloat = 170
 
     var body: some View {
-        BreathingPacerView(pacer: pacer, pulse: model.ecgShown ? model.ecg.pulse : nil,
-                           measured: model.breathOn ? model.breath?.volume : nil,
-                           diameter: model.rsaShown ? Self.smallDiameter : Self.diameter)
-        if model.breathOn {
-            Text(breathCaption)
+        BreathingPacerView(pacer: pacer, pulse: display.pulsesOnBeat ? model.ecg.pulse : nil,
+                           measured: display.followsBreath ? model.breath?.volume : nil,
+                           diameter: display.compactFlower ? Self.smallDiameter : Self.diameter)
+        if let caption = display.breathCaption {
+            Text(caption)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("breathCaption")
         }
-        Text(model.heartRate.map { "\($0) bpm" } ?? "-- bpm")
+        Text(display.heartRate)
             .font(.callout.monospacedDigit())
             .foregroundStyle(.secondary)
             .accessibilityIdentifier("pacerHeartRate")
-        if !trainingRuns {
-            Button("Stop pacer (\(pacer.rateText))", systemImage: "stop.fill") {
+        if let stopTitle = display.stopTitle {
+            Button(stopTitle, systemImage: "stop.fill") {
                 Task { await model.stopPacer() }
             }
             .buttonStyle(.bordered)
             .accessibilityIdentifier("pacerStop")
         }
-        if !model.isRecording && !trainingRuns {
+        if display.offersRecord {
             Button("Record this session", systemImage: "record.circle") {
                 Task { await model.start(.breathing, name: "") }
             }
             .buttonStyle(.bordered)
             .accessibilityIdentifier("pacerRecord")
         }
-    }
-
-    private var breathCaption: String {
-        if let breath = model.breath { return breath.caption }
-        return model.link.isConnected ? "Waiting for the \(AppBrand.current.device)…" : "Your breath needs the \(AppBrand.current.device) connected"
     }
 }

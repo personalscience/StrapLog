@@ -1,20 +1,20 @@
 import StrapLogCore
 import SwiftUI
 
-/// The pacer screen with no pacer running: pick a rate (the model's `pacerRate`) and an
-/// inhale:exhale ratio (both remembered, `PacerSettings`) and start it. Shows your resonance
-/// rate once there is one, with a button to pace at it.
+/// The pacer screen with no pacer running: pick a rate and an inhale:exhale ratio (the model's
+/// `pacerRate` and `pacerRatio`, both remembered) and start it. Shows your resonance rate once
+/// there is one, with a button to pace at it.
 struct PacerSetupView: View {
     let model: RecorderModel
-    @AppStorage(PacerSettings.ratioKey) private var savedRatio = BreathRatio.default.rawValue
+    let display: BreathingSessionDisplay
 
     var body: some View {
-        if model.capabilities.beatToBeat, let resonance = model.resonance {
+        if let resonance = display.resonance {
             HStack {
                 Text(Formats.resonanceRate(resonance)).font(.subheadline)
                     .accessibilityIdentifier("resonanceRate")
                 Spacer()
-                if model.pacerRate != resonance.rate {
+                if display.offersUseResonance {
                     Button("Use") { model.setPacerRate(resonance.rate) }
                         .buttonStyle(.bordered)
                         .accessibilityIdentifier("resonanceRateUse")
@@ -22,7 +22,7 @@ struct PacerSetupView: View {
             }
         }
         Stepper(value: rate, in: BreathingPacer.rates, step: BreathingPacer.rateStep) {
-            Text(Formats.rate(rate.wrappedValue)).monospacedDigit()
+            Text(Formats.rate(model.pacerRate)).monospacedDigit()
         }
         Picker("Inhale to exhale", selection: ratio) {
             ForEach(BreathRatio.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -30,7 +30,7 @@ struct PacerSetupView: View {
         .pickerStyle(.segmented)
         .accessibilityIdentifier("pacerRatio")
         Button {
-            Task { await model.startPacer(breathsPerMinute: rate.wrappedValue, ratio: ratio.wrappedValue) }
+            Task { await model.startPacer(breathsPerMinute: model.pacerRate, ratio: model.pacerRatio) }
         } label: {
             Label("Start pacer", systemImage: "wind").frame(maxWidth: .infinity)
         }
@@ -39,7 +39,7 @@ struct PacerSetupView: View {
     }
 
     private var ratio: Binding<BreathRatio> {
-        Binding(get: { PacerSettings.ratio(savedRatio) }, set: { savedRatio = $0.rawValue })
+        Binding(get: { model.pacerRatio }, set: { model.setPacerRatio($0) })
     }
 
     private var rate: Binding<Double> {
