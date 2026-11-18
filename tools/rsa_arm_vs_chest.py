@@ -1,9 +1,10 @@
 # /// script
 # dependencies = ["numpy", "scipy"]
 # ///
-"""Usage: uv run tools/rsa_arm_vs_chest.py H10.sqlite ARMBAND.sqlite (straplog-9fr.8).
-H10 vs armband during StrapLog's pacer runs: RSA per 4-breath window, and the arm's
-per-second gravity vector as a breath signal against the pacer."""
+"""Usage: uv run tools/rsa_arm_vs_chest.py H10.sqlite ARMBAND.sqlite (straplog-9fr.8, .16).
+H10 vs armband during the pacer runs of whichever recording ran the pacer (StrapLog's
+or ArmLog's): RSA per 4-breath window, a per-rate ranking for both straps, and the
+arm's per-second gravity vector as a breath signal against the pacer."""
 import math, re, sqlite3, sys
 import numpy as np
 from scipy import signal
@@ -39,7 +40,12 @@ def fit(ht, h, s, e, P):
 
 C = series(chest, "rr_ms")
 A = series(arm, "rr_1024")     # straplog-d1h: the armband's RR values are ms
-ev = chest.execute("select at_ms, kind, note from event where kind like 'pacer%' order by at_ms").fetchall()
+PACER = "select at_ms, kind, note from event where kind like 'pacer%' order by at_ms"
+ev, src = chest.execute(PACER).fetchall(), "H10 (StrapLog)"
+if not ev: ev, src = arm.execute(PACER).fetchall(), "armband (ArmLog)"
+if not ev: sys.exit("no pacer events in either recording")
+print(f"pacer runs from the {src} recording")
+ranking = []
 mot = np.array(arm.execute("select second_ms, gx_mg, gy_mg, gz_mg, rms_mg from motion order by second_ms").fetchall(), float)
 
 def paced(t, t0, P, inh):
@@ -60,10 +66,15 @@ for i, (at, kind, note) in enumerate(ev):
         s, e = t0 + b*P, t0 + (b+4)*P
         c, a = fit(C[0], C[1], s, e, P), fit(A[0], A[1], s, e, P)
         rows.append((c, a))
+        fc = f"{c[0]:5.1f} {c[1]:4.2f} {c[2]:.2f}" if c else "   no fit     "
         fa = f"{a[0]:5.1f} {a[1]:4.2f} {a[2]:.2f}" if a else "   no fit"
-        print(f"  {(e-t0)/1000:5.0f}      {c[0]:5.1f} {c[1]:4.2f} {c[2]:.2f}  | {fa}")
+        print(f"  {(e-t0)/1000:5.0f}      {fc}  | {fa}")
         b += 1
     ok = [(c, a) for c, a in rows if c and a]
+    cs = [c[0] for c, _ in rows if c]; as_ = [a[0] for _, a in rows if a]
+    ranking.append((rate, np.median(cs) if cs else float("nan"), len(cs),
+                    np.median(as_) if as_ else float("nan"), len(as_), len(rows)))
+    if not ok: print("  no window fitted on both straps"); continue
     ds = np.array([a[0]-c[0] for c, a in ok]); dy = np.array([a[1]-c[1] for c, a in ok])
     dp = np.array([((a[2]-c[2]+0.5) % 1)-0.5 for c, a in ok])
     print(f"  arm − H10: swing median {np.median(ds):+.2f} bpm (|Δ| median {np.median(abs(ds)):.2f}), "
@@ -88,3 +99,10 @@ for i, (at, kind, note) in enumerate(ev):
     print(f"  arm breath: swing {2*math.sqrt(2)*proj.std():.1f} mg, spectral peak {f[np.argmax(Pw)]*60:.1f}/min, "
           f"best |r| vs pacer {abs(rs[j]):.2f} at lag {lags[j]:+d} s (sign {'+' if rs[j] > 0 else '−'}), "
           f"median movement {np.median(mot[k, 4]):.1f} mg")
+
+print("\n== per-rate median swing (bpm), fits/windows; ranked by the H10")
+print("  rate   H10        armband     arm − H10")
+for r, cm, cn, am, an, n in sorted(ranking, key=lambda x: -np.nan_to_num(x[1], nan=-1)):
+    print(f"  {r:4.1f}   {cm:5.1f} {cn:2d}/{n:<2d}  {am:5.1f} {an:2d}/{n:<2d}  {am-cm:+5.2f}")
+order = lambda col: [x[0] for x in sorted(ranking, key=lambda x: -np.nan_to_num(x[col], nan=-1))]
+print(f"  top two: H10 {order(1)[:2]}, armband {order(3)[:2]}")
