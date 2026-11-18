@@ -32,6 +32,9 @@ final class ArmbandHeartSource: NSObject, HeartSource, @unchecked Sendable {
     private let clock: any WallClock
     private let defaults: UserDefaults
     private let continuation = Mutex<AsyncStream<SensorEvent>.Continuation?>(nil)
+    /// Diagnostics emitted before anyone consumes `events()`, e.g. by a restoration launch:
+    /// the consumer starts a moment later and still should see them.
+    private let early = Mutex<[SensorEvent]>([])
     private var central: CBCentralManager!
     // Queue-confined state.
     private var peripheral: CBPeripheral?
@@ -61,6 +64,7 @@ final class ArmbandHeartSource: NSObject, HeartSource, @unchecked Sendable {
     func events() -> AsyncStream<SensorEvent> {
         let (stream, cont) = AsyncStream.makeStream(of: SensorEvent.self)
         continuation.withLock { $0?.finish(); $0 = cont }
+        for e in early.withLock({ let held = $0; $0 = []; return held }) { cont.yield(e) }
         queue.async { if self.central.state == .poweredOn { self.connect() } }
         return stream
     }
@@ -116,7 +120,7 @@ final class ArmbandHeartSource: NSObject, HeartSource, @unchecked Sendable {
     private func attach(_ p: CBPeripheral) {
         peripheral = p
         p.delegate = self
-        if p.state == .connected { didConnect(p) } else { central.connect(p) }
+        if p.state == .connected { didConnect(p) } else { diag("connect_attempt"); central.connect(p) }
     }
 
     private func didConnect(_ p: CBPeripheral) {
@@ -155,6 +159,7 @@ final class ArmbandHeartSource: NSObject, HeartSource, @unchecked Sendable {
         case .resubscribe:
             if let c = heartRateCharacteristic {
                 Self.log.notice("HR silent: resubscribing")
+                diag("watchdog_resubscribe")
                 p.setNotifyValue(false, for: c)
                 p.setNotifyValue(true, for: c)
             } else {
@@ -163,6 +168,7 @@ final class ArmbandHeartSource: NSObject, HeartSource, @unchecked Sendable {
             }
         case .reconnect:
             Self.log.notice("HR still silent: reconnecting")
+            diag("watchdog_reconnect")
             stopWatchdog()
             emit(translator.flush())
             emit(.disconnected(reason: "HR silent"))
@@ -180,8 +186,21 @@ final class ArmbandHeartSource: NSObject, HeartSource, @unchecked Sendable {
         emit([SensorEvent(atMs: clock.nowMs(), payload)])
     }
 
+    private func diag(_ note: String) {
+        Self.log.notice("diag \(note, privacy: .public)")
+        let e = SensorEvent(atMs: clock.nowMs(), .diagnostic(note))
+        continuation.withLock { cont in
+            if let cont { cont.yield(e) } else { early.withLock { $0.append(e) } }
+        }
+    }
+
     private func emit(_ events: [SensorEvent]) {
         continuation.withLock { cont in for e in events { cont?.yield(e) } }
+    }
+
+    /// Called from `applicationWillTerminate`: best effort, the write may not finish.
+    func willTerminate() {
+        queue.async { self.diag("terminate") }
     }
 }
 
@@ -204,6 +223,7 @@ extension ArmbandHeartSource: CBCentralManagerDelegate {
         guard let p = (dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral])?.first else { return }
         peripheral = p
         p.delegate = self
+        diag("restore")
     }
 
     func centralManager(_ central: CBCentralManager, didDiscover p: CBPeripheral,
@@ -222,7 +242,7 @@ extension ArmbandHeartSource: CBCentralManagerDelegate {
     func centralManager(_ central: CBCentralManager, didFailToConnect p: CBPeripheral, error: Error?) {
         Self.log.notice("connect failed: \(error?.localizedDescription ?? "unknown", privacy: .public)")
         emit(.disconnected(reason: "connect failed: \(error?.localizedDescription ?? "unknown")"))
-        if p.identifier == peripheral?.identifier { central.connect(p) }
+        if p.identifier == peripheral?.identifier { diag("connect_attempt"); central.connect(p) }
     }
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral p: CBPeripheral, error: Error?) {
@@ -239,7 +259,7 @@ extension ArmbandHeartSource: CBCentralManagerDelegate {
             emit(.disconnected(reason: error?.localizedDescription))
         }
         // Reconnect whenever the band comes back in range or onto the arm.
-        if p.identifier == peripheral?.identifier { central.connect(p) }
+        if p.identifier == peripheral?.identifier { diag("connect_attempt"); central.connect(p) }
     }
 }
 

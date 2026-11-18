@@ -89,6 +89,16 @@ struct RecordingSessionTests {
         #expect(try rig.kinds(id) == [.start, .bleOff, .bleOn])
     }
 
+    @Test("diagnostics become diag events with their note, and only while recording")
+    func diagnostics() async throws {
+        let rig = try TestRig()
+        try await rig.play([.emit(.diagnostic("restore"))])
+        let id = try await rig.session.start(name: "d")
+        try await rig.play([.emit(.diagnostic("watchdog_resubscribe")), .emit(.diagnostic("terminate"))])
+        #expect(try rig.kinds(id) == [.start, .diag, .diag])
+        #expect(try rig.events(id).compactMap(\.note) == ["watchdog_resubscribe", "terminate"])
+    }
+
     @Test("markers are events with a preset label, free-text note, or both")
     func markers() async throws {
         let rig = try TestRig()

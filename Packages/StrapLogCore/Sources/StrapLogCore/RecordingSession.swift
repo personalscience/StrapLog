@@ -370,6 +370,10 @@ public actor RecordingSession {
             guard let id = recordingId else { return }
             try log(poweredOn ? .bleOn : .bleOff, note: nil, recordingId: id, atMs: event.atMs)
 
+        case .diagnostic(let note):
+            guard let id = recordingId else { return }
+            try log(.diag, note: note, recordingId: id, atMs: event.atMs)
+
         case .ecg:
             break
 

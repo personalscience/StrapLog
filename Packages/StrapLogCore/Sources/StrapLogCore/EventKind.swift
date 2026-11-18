@@ -10,4 +10,8 @@ public enum EventKind: String, Codable, Sendable, CaseIterable {
     case foreground, background
     /// Overnight only: a confirmed `Posture` change, noted `upright` or `lying`.
     case posture
+    /// Why the link or the process misbehaved, for post-mortems: `note` is `watchdog_resubscribe`,
+    /// `watchdog_reconnect`, `connect_attempt`, `restore` (a Bluetooth restoration launch) or
+    /// `terminate` (`applicationWillTerminate`). Written by the armband source only.
+    case diag
 }

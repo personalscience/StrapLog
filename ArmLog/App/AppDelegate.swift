@@ -38,6 +38,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     }
 
     func applicationWillTerminate(_ application: UIApplication) {
+        (source as? ArmbandHeartSource)?.willTerminate()
         source?.setMotionStreaming(false)
     }
 }

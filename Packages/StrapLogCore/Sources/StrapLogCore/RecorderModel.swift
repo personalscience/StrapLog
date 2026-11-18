@@ -601,6 +601,8 @@ public final class RecorderModel {
             ppg.add(samples)
         case .temperature(let reading):
             temperature = reading
+        case .diagnostic:
+            break
         case .ecg(let samples):
             // A batch already in flight when the stream was turned off is dropped.
             if ecgWanted { ecg.add(samples, receivedAtMs: event.atMs) }

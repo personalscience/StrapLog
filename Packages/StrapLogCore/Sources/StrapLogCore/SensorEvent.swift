@@ -23,6 +23,8 @@ public struct SensorEvent: Sendable, Equatable {
         /// A temperature report. Written only while recording, to `temperature`, and only when a
         /// value changes or a minute has passed since the last row.
         case temperature(TemperatureReading)
+        /// A source's account of its own behaviour (`EventKind.diag`). Written only while recording.
+        case diagnostic(String)
     }
 
     /// Unix epoch ms UTC at which the phone received it.
