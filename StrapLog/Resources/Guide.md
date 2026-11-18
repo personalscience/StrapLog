@@ -440,7 +440,7 @@ A second rhythm runs alongside it. When your blood pressure rises, a reflex in y
 
 At resonance the RR chart turns into big, smooth waves, heart rate peaks just as you start to breathe out, and SDNN rises well above its usual resting value. Practising there exercises the baroreflex, which is why slow-breathing programmes (HRV biofeedback) aim for it, typically 10–20 minutes a day.
 
-Most people's resonance rate lies between **4.5 and 7 breaths a minute**. Taller people tend to sit at the slower end. It is personal, and fairly stable, so it is worth measuring once and checking now and then: see *Find your resonance rate* below.
+Most people's resonance rate lies between **4.5 and 7 breaths a minute**. Taller people tend to sit at the slower end. It is personal, but it is a range more than a point: near the top the swing changes little from one rate to the next, so a single measurement can land half a breath either way. See *Find your resonance rate* below.
 
 ### Setting up the pacer
 
@@ -484,25 +484,35 @@ In step needs half a minute of still breathing and is never saved. Sync is worke
 
 ### Find your resonance rate
 
-The **resonance finder** in the **Training** panel at the top of the pacer screen finds your rate hands-free, by measuring your swing at six rates in one sitting. Until you have a rate, the panel says *Find your rate*.
+The **resonance finder** in the **Training** panel at the top of the pacer screen finds your rate hands-free, by measuring your swing at several rates in one sitting. Until you have a rate, the panel says *Find your rate*.
 
 1. **Prepare.** Wet the strap and put it on. Sit upright in a chair, feet flat, hands resting in your lap, somewhere quiet. Not straight after a meal, coffee or exercise. Stop any open recording first; the finder makes its own.
-2. **Start.** Tap **resonance · 13 min** and close your eyes. The bells sound at each turn during the run even with **Sound** off, and a voice tells you each step, through the phone's speaker or your headphones. You can lock the phone.
-3. **Breathe.** A voice steps the pacer from **7 breaths a minute** down to **6.5, 6, 5.5, 5 and 4.5**, 2 minutes each, announcing each rate. Follow the chimes through the nose if you can, into the belly, gently. Slow breathing does not mean deep breathing: if you feel light-headed or tingly, breathe less air, not faster. Keep still and don't talk.
-4. **Listen for the answer.** At the end the voice gives the rates where your heart swung most, for example *"Done. Largest swing from five to five and a half. Recording saved."* Rates within 5% of the largest swing count as a tie, and so does any rate between them, so the answer is often a range of a breath a minute or less. Throughout, the Training panel shows the step and the time left in it; **Cancel training** stops early and saves what was recorded so far.
+2. **Start.** Tap **resonance · 12 min** and close your eyes. The bells sound at each turn during the run even with **Sound** off, and a voice tells you each step, through the phone's speaker or your headphones. You can lock the phone.
+3. **Breathe.** A minute of warm-up at **6 breaths a minute** comes first; it is not scored, because your heart takes a little while to fall in with the chimes. Then the voice paces **6.5, 6, 5.5, 5 and 4.5**, 2 minutes each, in a different random order every run, announcing each rate. The order is shuffled so that no rate is always the fresh first one or the relaxed last one. Follow the chimes through the nose if you can, into the belly, gently. Slow breathing does not mean deep breathing: if you feel light-headed or tingly, breathe less air, not faster. Keep still and don't talk.
+4. **Listen for the answer.** At the end the voice gives the rates where your heart swung most, for example *"Done. Largest swing from five to five and a half. Recording saved."* Rates within 10% of the largest swing count as a tie, and so does any rate between them, so the answer is usually a range. Throughout, the Training panel shows the step and the time left in it; **Cancel training** stops early and saves what was recorded so far, but a stopped run does not count toward your rate.
 
-StrapLog keeps the middle of that range as **your rate** and offers it on the pacer screen from then on. If your heart barely followed the chimes during the run (median sync under 60%), the voice says so instead and the run is not kept: slow-rate swings look large on such a run only because the faster ones never got going. Try again when you are more settled.
+A rate needs at least 6 breaths with enough clean beats to be scored. If your heart barely followed the chimes during the run (median sync under 60%), the voice says so instead and the run does not count: slow-rate swings look large on such a run only because the faster ones never got going. Try again when you are more settled.
 
-**Check it on another day.** A single run can be thrown off by a restless night, a big meal or a wandering mind. Run the finder two or three times, on different days, at a similar time. Your rate should come out within half a breath a minute each time. If two neighbouring rates trade places, either one is fine; pick the one with the higher sync, or simply the one you find more comfortable.
+### Your rate is a range
 
-**Then practise.** Pace at your rate for 10–20 minutes, once or twice a day, ideally with **Heart follows breath** on so you can watch the swing grow. Re-run the finder every few months, or if your swing at your usual rate starts to look smaller.
+One run's answer moves by half a breath a minute or more from day to day, even when nothing about you has changed: near the top, the swing differs between neighbouring rates by less than it varies from minute to minute. So StrapLog pools your runs. It takes your newest 8 runs that count, scales each to its own largest swing so a calm day doesn't outweigh a restless one, and ranks the rates on the combined curve. The Training panel shows the result, for example *5.0 /min (4.5–5.5) · 5 runs*, with a bar per rate and the range shaded. The middle of the range is **your rate**, and the pacer screen offers it from then on.
+
+Anywhere in the range works about as well (Steffen 2017, Sumińska 2026), so if another rate in it feels easier, use that.
+
+**Re-check to narrow it down.** Once you have a rate, the finder's tile becomes **resonance recheck · 8 min**: the same warm-up, then 2 minutes each at your rate and half a breath either side, again in random order. Re-checks pool with the full sweeps. When three runs in a row leave your rate where it was, the panel says it has **settled** and stops prompting. Settling needs at least one full sweep among the latest four runs, so that re-checks alone, which only see three rates, can't confirm themselves. Run a re-check now and then to keep the rate current.
+
+**Runs** under the result lists each recent run, sweep or re-check, and whether it counted. A run that doesn't count says why: stopped before the end, too few breaths measured, heart rate barely followed the breath, or older than the newest 8 runs.
+
+**When to run it.** How settled you are matters more than the time on the clock. Run it rested and calm, at a time of day you can repeat, so your runs are comparable. Straight after waking isn't required, and it isn't always best: heart rate can still be high and the heart slow to follow the chimes then. No study has tested whether the time of day changes the answer, so consistency is the safest choice.
+
+**Then practise.** Pace at your rate for 10–20 minutes, once or twice a day, ideally with **Heart follows breath** on so you can watch the swing grow.
 
 ### What the recording shows
 
 Open any recording that ran the pacer to see how your heart followed it.
 
 - **Heart follows breath** lists each stretch of pacing at one rate (*6.0/min · 4:00*): its **swing**, **sync**, and how many of its breaths had enough clean beats to count. Use it to compare sessions, ratios or times of day.
-- **Resonance** appears when a recording paced two or more rates, as the finder does. It ranks the rates by swing, largest first, and heads them with the range near the top (*Largest swing at 5.0–5.5/min*, the rates in it in bold). Beside each rate are its sync and how many 4-breath fits it rests on: a rate with only one or two fits, for example after the sensor lost contact, is a weak result. **Use 5.0/min for the pacer** makes the middle of the range your rate and sets the pacer to it. A run with low sync shows a warning instead of that button.
+- **Resonance** appears when a recording paced two or more rates, as the finder does. It ranks the rates by swing, largest first, and heads them with the range near the top (*Largest swing at 5.0–5.5/min*, the rates in it in bold). Beside each rate are its sync and how many 4-breath fits it rests on: a rate with only one or two fits, for example after the sensor lost contact, is a weak result. **Use 5.0/min for the pacer** makes the middle of this run's range your rate and sets the pacer to it. A run with low sync shows a warning instead of that button. On a finder run the section starts with your pooled rate and says whether this run counted toward it.
 
 ### Recording the pacer
 
