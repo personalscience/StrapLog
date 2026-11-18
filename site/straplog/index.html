@@ -568,22 +568,36 @@ straplog events &lt;file.sqlite&gt; --markers</code></pre>
 <li>One bar per breath: that breath's highest minus lowest heart rate. A gap means too few clean beats to measure.</li>
 </ul>
 <p>Swing and sync appear after four full breaths and follow your breathing about four breaths behind. They start afresh each time you change the rate. Nothing here is saved live; the recording keeps every beat, and the recording's page works the numbers out again afterwards.</p>
+<h4 id="in-step-and-sync">In step and Sync</h4>
+<p>Both are percentages measured against the pacer, but they check different things:</p>
+<ul>
+<li><strong>In step</strong> (the line under <em>Breathe in</em> / <em>Breathe out</em>, with <strong>My breath</strong> on) checks your <strong>lungs</strong>. It compares your chest's rise and fall, from the motion sensor, with the pacer's wave over the last minute. It is high when your breathing keeps the pacer's pace. It can't tell in from out by itself: it learns which way is "in" from the first 20 seconds, assuming you followed the pacer then. Drifting off the pacer after that scores low, but breathing opposite to it from the very start still reads as in step.</li>
+<li><strong>Sync</strong> (beside Swing, with <strong>Heart follows breath</strong> on) checks your <strong>heart</strong>. It is the share of your heart rate's rise and fall over the last four breaths that follows a wave at the pacer's pace. It counts any timing, so a heart that peaks late can still score high; <strong>Where HR peaks</strong> shows the timing.</li>
+</ul>
+<p>In step tells you whether you are following the pacer; Sync tells you whether your heart is following your breath. Read them together:</p>
+<ul>
+<li><strong>Both high</strong>: you are breathing with the pacer and your heart is following. This is what you want.</li>
+<li><strong>In step high, Sync low</strong>: you are breathing well but your heart rate isn't rising and falling with it. This can happen at a rate far from your resonance rate, when you are tense, or when the strap is missing beats. Keep going, or try another rate.</li>
+<li><strong>In step low, Sync low</strong>: you are off the pacer. Slow down and match the chimes again.</li>
+<li><strong>In step low, Sync high</strong>: your heart is keeping the pace. Either you have drifted ahead of or behind the pacer, or the motion sensor isn't reading your breath well (after shifting position, or with the strap loose). Watch the dashed ring to tell which.</li>
+</ul>
+<p>In step needs half a minute of still breathing and is never saved. Sync is worked out again from the beats on the recording's page.</p>
 <h4 id="find-your-resonance-rate">Find your resonance rate</h4>
 <p>The <strong>resonance finder</strong> in the <strong>Training</strong> panel at the top of the pacer screen finds your rate hands-free, by measuring your swing at six rates in one sitting. Until you have a rate, the panel says <em>Find your rate</em>.</p>
 <ol>
 <li><strong>Prepare.</strong> Wet the strap and put it on. Sit upright in a chair, feet flat, hands resting in your lap, somewhere quiet. Not straight after a meal, coffee or exercise. Stop any open recording first; the finder makes its own.</li>
 <li><strong>Start.</strong> Tap <strong>resonance · 13 min</strong> and close your eyes. The bells sound at each turn during the run even with <strong>Sound</strong> off, and a voice tells you each step, through the phone's speaker or your headphones. You can lock the phone.</li>
 <li><strong>Breathe.</strong> A voice steps the pacer from <strong>7 breaths a minute</strong> down to <strong>6.5, 6, 5.5, 5 and 4.5</strong>, 2 minutes each, announcing each rate. Follow the chimes through the nose if you can, into the belly, gently. Slow breathing does not mean deep breathing: if you feel light-headed or tingly, breathe less air, not faster. Keep still and don't talk.</li>
-<li><strong>Listen for the answer.</strong> At the end the voice says, for example, <em>"Done. Largest swing at five and a half. Recording saved."</em> Throughout, the Training panel shows the step and the time left in it; <strong>Cancel training</strong> stops early and saves what was recorded so far.</li>
+<li><strong>Listen for the answer.</strong> At the end the voice gives the rates where your heart swung most, for example <em>"Done. Largest swing from five to five and a half. Recording saved."</em> Rates within 5% of the largest swing count as a tie, and so does any rate between them, so the answer is often a range of a breath a minute or less. Throughout, the Training panel shows the step and the time left in it; <strong>Cancel training</strong> stops early and saves what was recorded so far.</li>
 </ol>
-<p>StrapLog keeps the answer as <strong>your rate</strong> and offers it on the pacer screen from then on.</p>
+<p>StrapLog keeps the middle of that range as <strong>your rate</strong> and offers it on the pacer screen from then on. If your heart barely followed the chimes during the run (median sync under 60%), the voice says so instead and the run is not kept: slow-rate swings look large on such a run only because the faster ones never got going. Try again when you are more settled.</p>
 <p><strong>Check it on another day.</strong> A single run can be thrown off by a restless night, a big meal or a wandering mind. Run the finder two or three times, on different days, at a similar time. Your rate should come out within half a breath a minute each time. If two neighbouring rates trade places, either one is fine; pick the one with the higher sync, or simply the one you find more comfortable.</p>
 <p><strong>Then practise.</strong> Pace at your rate for 10–20 minutes, once or twice a day, ideally with <strong>Heart follows breath</strong> on so you can watch the swing grow. Re-run the finder every few months, or if your swing at your usual rate starts to look smaller.</p>
 <h4 id="what-the-recording-shows">What the recording shows</h4>
 <p>Open any recording that ran the pacer to see how your heart followed it.</p>
 <ul>
 <li><strong>Heart follows breath</strong> lists each stretch of pacing at one rate (<em>6.0/min · 4:00</em>): its <strong>swing</strong>, <strong>sync</strong>, and how many of its breaths had enough clean beats to count. Use it to compare sessions, ratios or times of day.</li>
-<li><strong>Resonance</strong> appears when a recording paced two or more rates, as the finder does. It ranks the rates by swing, largest first (<em>Largest swing at 5.5/min</em>), with each rate's sync beside it. <strong>Use 5.5/min for the pacer</strong> makes that rate your rate and sets the pacer to it.</li>
+<li><strong>Resonance</strong> appears when a recording paced two or more rates, as the finder does. It ranks the rates by swing, largest first, and heads them with the range near the top (<em>Largest swing at 5.0–5.5/min</em>, the rates in it in bold). Beside each rate are its sync and how many 4-breath fits it rests on: a rate with only one or two fits, for example after the sensor lost contact, is a weak result. <strong>Use 5.0/min for the pacer</strong> makes the middle of the range your rate and sets the pacer to it. A run with low sync shows a warning instead of that button.</li>
 </ul>
 <h4 id="recording-the-pacer">Recording the pacer</h4>
 <p>The pacer is saved only while a recording is open. Start one while pacing and the recording notes the pacer from its first second; stop the recording and the pacer keeps going. While the pacer runs with no recording open, <strong>Record this session</strong> starts a <strong>Breathing</strong> recording without interrupting the breath. The recording stores the rate, the inhale and exhale lengths and the moment the pacer started, so your analysis knows exactly what was paced. Only <strong>Stop pacer</strong> stops it.</p>

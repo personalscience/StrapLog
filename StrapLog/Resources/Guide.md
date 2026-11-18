@@ -466,6 +466,22 @@ Three switches under the pacer show what your body is doing. Each works only wit
 
 Swing and sync appear after four full breaths and follow your breathing about four breaths behind. They start afresh each time you change the rate. Nothing here is saved live; the recording keeps every beat, and the recording's page works the numbers out again afterwards.
 
+### In step and Sync
+
+Both are percentages measured against the pacer, but they check different things:
+
+- **In step** (the line under *Breathe in* / *Breathe out*, with **My breath** on) checks your **lungs**. It compares your chest's rise and fall, from the motion sensor, with the pacer's wave over the last minute. It is high when your breathing keeps the pacer's pace. It can't tell in from out by itself: it learns which way is "in" from the first 20 seconds, assuming you followed the pacer then. Drifting off the pacer after that scores low, but breathing opposite to it from the very start still reads as in step.
+- **Sync** (beside Swing, with **Heart follows breath** on) checks your **heart**. It is the share of your heart rate's rise and fall over the last four breaths that follows a wave at the pacer's pace. It counts any timing, so a heart that peaks late can still score high; **Where HR peaks** shows the timing.
+
+In step tells you whether you are following the pacer; Sync tells you whether your heart is following your breath. Read them together:
+
+- **Both high**: you are breathing with the pacer and your heart is following. This is what you want.
+- **In step high, Sync low**: you are breathing well but your heart rate isn't rising and falling with it. This can happen at a rate far from your resonance rate, when you are tense, or when the strap is missing beats. Keep going, or try another rate.
+- **In step low, Sync low**: you are off the pacer. Slow down and match the chimes again.
+- **In step low, Sync high**: your heart is keeping the pace. Either you have drifted ahead of or behind the pacer, or the motion sensor isn't reading your breath well (after shifting position, or with the strap loose). Watch the dashed ring to tell which.
+
+In step needs half a minute of still breathing and is never saved. Sync is worked out again from the beats on the recording's page.
+
 ### Find your resonance rate
 
 The **resonance finder** in the **Training** panel at the top of the pacer screen finds your rate hands-free, by measuring your swing at six rates in one sitting. Until you have a rate, the panel says *Find your rate*.
