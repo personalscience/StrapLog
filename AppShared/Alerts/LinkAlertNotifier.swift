@@ -6,10 +6,10 @@ import UserNotifications
 /// Posts a notification when the open recording stops getting beats (`LinkAlarm`). With the
 /// iPhone locked, iOS shows it on the Watch, so a slipped strap buzzes the wrist whether or not
 /// the Watch app is running; the Watch app buzzes too while it is on screen. Silent for overnight
-/// recordings. Time-sensitive, so a Sleep Focus that allows it lets it through. Only this file imports UserNotifications.
+/// recordings. Time-sensitive, so a Sleep Focus that allows it lets it through (needs the time-sensitive entitlement; without it iOS delivers it as an ordinary alert). Only this file imports UserNotifications.
 @MainActor
 final class LinkAlertNotifier: LiveStatusDisplay {
-    private let log = Logger(subsystem: "com.personalscience.straplog", category: "LinkAlert")
+    private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.personalscience", category: "LinkAlert")
     private let center = UNUserNotificationCenter.current()
     private var alarm = LinkAlarm()
     private var asked = false
@@ -36,7 +36,7 @@ final class LinkAlertNotifier: LiveStatusDisplay {
 
     private func post(_ problem: LinkProblem) {
         let content = UNMutableNotificationContent()
-        content.title = "StrapLog: no beats"
+        content.title = "\(AppBrand.current.appName): no beats"
         content.body = problem.message
         content.sound = .default
         content.interruptionLevel = .timeSensitive

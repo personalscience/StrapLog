@@ -29,12 +29,15 @@ struct AppDependencies {
         }
         let info = Bundle.main.infoDictionary ?? [:]
         let appVersion = "\(info["CFBundleShortVersionString"] as? String ?? "?") (\(info["CFBundleVersion"] as? String ?? "?"))"
+        // UI tests run with a fresh database; the notification prompt would cover their taps.
+        let displays: [any LiveStatusDisplay] = options.freshDatabase
+            ? [LiveActivityDisplay()] : [LiveActivityDisplay(), LinkAlertNotifier()]
         openModel = { [defaults, training] in
             // One rig for the chimes and the training voice, so a run keeps one engine alive.
             let rig = AudioRig()
             let sounds = PacerSounds(rig: rig)
             let model = RecorderModel(database: try .live(at: dbURL), exports: exports, appVersion: appVersion,
-                                      defaults: defaults, display: LiveActivityDisplay(), cues: sounds)
+                                      defaults: defaults, display: LiveStatusFanOut(displays), cues: sounds)
             training.runner = TrainingRunner(model: model, voice: SpokenTraining(rig: rig, sounds: sounds),
                                              device: AppBrand.current.device,
                                              scripts: [.calibration, .rehearsal, .resonance])

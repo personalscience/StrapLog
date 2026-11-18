@@ -32,8 +32,8 @@ final class ArmbandHeartSource: NSObject, HeartSource, @unchecked Sendable {
     private let clock: any WallClock
     private let defaults: UserDefaults
     private let continuation = Mutex<AsyncStream<SensorEvent>.Continuation?>(nil)
-    /// Diagnostics emitted before anyone consumes `events()`, e.g. by a restoration launch:
-    /// the consumer starts a moment later and still should see them.
+    /// Events emitted before anyone consumes `events()`, e.g. by a restoration launch (its
+    /// `.connected` included): the consumer starts a moment later and still should see them.
     private let early = Mutex<[SensorEvent]>([])
     private var central: CBCentralManager!
     // Queue-confined state.
@@ -188,14 +188,15 @@ final class ArmbandHeartSource: NSObject, HeartSource, @unchecked Sendable {
 
     private func diag(_ note: String) {
         Self.log.notice("diag \(note, privacy: .public)")
-        let e = SensorEvent(atMs: clock.nowMs(), .diagnostic(note))
-        continuation.withLock { cont in
-            if let cont { cont.yield(e) } else { early.withLock { $0.append(e) } }
-        }
+        emit(.diagnostic(note))
     }
 
     private func emit(_ events: [SensorEvent]) {
-        continuation.withLock { cont in for e in events { cont?.yield(e) } }
+        continuation.withLock { cont in
+            for e in events {
+                if let cont { cont.yield(e) } else { early.withLock { $0.append(e) } }
+            }
+        }
     }
 
     /// Called from `applicationWillTerminate`: best effort, the write may not finish.
@@ -220,10 +221,16 @@ extension ArmbandHeartSource: CBCentralManagerDelegate {
     }
 
     func centralManager(_ central: CBCentralManager, willRestoreState dict: [String: Any]) {
-        guard let p = (dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral])?.first else { return }
+        let restored = dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral] ?? []
+        // Every restored peripheral gets our delegate, or its callbacks vanish; the band we
+        // remember (else the first) is the one we drive.
+        for p in restored { p.delegate = self }
+        let id = defaults.string(forKey: Self.deviceIdKey).flatMap(UUID.init(uuidString:))
+        guard let p = restored.first(where: { $0.identifier == id }) ?? restored.first else { return }
         peripheral = p
-        p.delegate = self
         diag("restore")
+        // Restored while already connected: `didConnect` never fires, so start as it would.
+        if p.state == .connected { didConnect(p) }
     }
 
     func centralManager(_ central: CBCentralManager, didDiscover p: CBPeripheral,

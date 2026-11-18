@@ -127,7 +127,6 @@
 		8B0B9BB97EDBE05DC997680C /* AppPhase+ScenePhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4A88FA01FC20EF8D07E1AC3 /* AppPhase+ScenePhase.swift */; };
 		8EBCE1D11692BB36F66AC1F3 /* ChileafKit in Frameworks */ = {isa = PBXBuildFile; productRef = DD5A539E739CD218BCBCBC43 /* ChileafKit */; };
 		8F87609FC672489A24D76EF1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DB90CBD1036662A389D1322E /* Assets.xcassets */; };
-		90111E755328A951120E8279 /* LinkAlertNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 038379790F496348954FEBCE /* LinkAlertNotifier.swift */; };
 		92215478398C73BA1545D27C /* MarkerLandedEffect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E763AD266A14049FD9F36AC /* MarkerLandedEffect.swift */; };
 		93E6918CCCDD59605307F6F6 /* Alpha1MinutesBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A810955A3F13BED45FF34035 /* Alpha1MinutesBar.swift */; };
 		9423C9495E9B69FDBCDB38FB /* MarkerPresetEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5482DEC502D29E67B901326 /* MarkerPresetEditor.swift */; };
@@ -210,11 +209,13 @@
 		EBDC5BB449B7ADD183C277C1 /* LiveMarkedLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E4495555FC839EC8B8E7474 /* LiveMarkedLine.swift */; };
 		EDF8E341B85485AEE040F4D3 /* StrapLogCore in Frameworks */ = {isa = PBXBuildFile; productRef = 752221A3371BB6F53C1AA52D /* StrapLogCore */; };
 		EF03BFA9167258C364CD317E /* StrapLogWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 30C2069D2EA0F12DCCEE55C5 /* StrapLogWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		EF20697464CF10B5E94CFCEF /* LinkAlertNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFA94BD3AD123A203668486F /* LinkAlertNotifier.swift */; };
 		EF7FCBDEA9CBEF538C17D17F /* RecordingDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7F0AD82BB1BD7BEE0BE7764 /* RecordingDetailView.swift */; };
 		F03AC454479E3E66DD071E8B /* TrainingPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A06136957807D6629598F84 /* TrainingPanel.swift */; };
 		F0777A9C3E99C4E89B13C8FF /* RecordingTitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25F1EAACA89ABEB9E6740610 /* RecordingTitle.swift */; };
 		F099C277D9680DF2C10BA2E4 /* PacerSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ABEBF247AD2D59077207293 /* PacerSetupView.swift */; };
 		F219B1DB31BE3EA4522E2C69 /* AudioRig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74D2B2D02A1A450F8B402871 /* AudioRig.swift */; };
+		F3BB26F00A5EB41A485E32D3 /* LinkAlertNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFA94BD3AD123A203668486F /* LinkAlertNotifier.swift */; };
 		F3DDBB530E540BB4D4E5F8A7 /* Alpha1Band+Color.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59400EE0EA738031AEE9402D /* Alpha1Band+Color.swift */; };
 		F525D541BFBB62BCAB7DF767 /* PacerRunningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4147AA29BA199510360EEAD0 /* PacerRunningView.swift */; };
 		F56FC13ED228BE6EF65A41C3 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C99BB88652BC9B8691BEE254 /* HomeView.swift */; };
@@ -326,7 +327,6 @@
 /* Begin PBXFileReference section */
 		01EA55BBF6E14B84B3348BBA /* RecordingRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingRow.swift; sourceTree = "<group>"; };
 		023947D286FF99DBB5CB6FD2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		038379790F496348954FEBCE /* LinkAlertNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkAlertNotifier.swift; sourceTree = "<group>"; };
 		042A781B1CF0291F64998616 /* TrainingSlot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingSlot.swift; sourceTree = "<group>"; };
 		050424C851AC49404C44C6E2 /* HelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpView.swift; sourceTree = "<group>"; };
 		051EBE0E5BD87FF70AA05014 /* StrapLogTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = StrapLogTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -465,6 +465,7 @@
 		EBAFC2E200A40B07CBFDA927 /* WatchStartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStartView.swift; sourceTree = "<group>"; };
 		EED0D5B0530DAE1E78597EA9 /* AppBrand+StrapLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppBrand+StrapLog.swift"; sourceTree = "<group>"; };
 		EF25977C59EE9E25E43E90DE /* MarkFromLiveActivityIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkFromLiveActivityIntent.swift; sourceTree = "<group>"; };
+		EFA94BD3AD123A203668486F /* LinkAlertNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkAlertNotifier.swift; sourceTree = "<group>"; };
 		F0D32AF66130E478D5ACF9D7 /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
 		F125B622CDD7ECFB209419AD /* RSATraceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RSATraceView.swift; sourceTree = "<group>"; };
 		F1BDEDDA9C9C44B2D1AD1635 /* DeviceSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceSheet.swift; sourceTree = "<group>"; };
@@ -582,6 +583,14 @@
 			path = StrapLogTests;
 			sourceTree = "<group>";
 		};
+		2C024884B51B70DC7F932266 /* Alerts */ = {
+			isa = PBXGroup;
+			children = (
+				EFA94BD3AD123A203668486F /* LinkAlertNotifier.swift */,
+			);
+			path = Alerts;
+			sourceTree = "<group>";
+		};
 		36D7A21338D75CC6E117EF3D /* Shared */ = {
 			isa = PBXGroup;
 			children = (
@@ -593,14 +602,6 @@
 				99AEBC2FB8B847F474BBA46A /* StopFromLiveActivityIntent.swift */,
 			);
 			path = Shared;
-			sourceTree = "<group>";
-		};
-		3835085E061359E4F4FA113C /* Alerts */ = {
-			isa = PBXGroup;
-			children = (
-				038379790F496348954FEBCE /* LinkAlertNotifier.swift */,
-			);
-			path = Alerts;
 			sourceTree = "<group>";
 		};
 		3ABDAA8CDD6E7229CC834281 /* Packages */ = {
@@ -616,6 +617,7 @@
 		425C5E5AC6C730695D23A3D2 /* AppShared */ = {
 			isa = PBXGroup;
 			children = (
+				2C024884B51B70DC7F932266 /* Alerts */,
 				B0FD0F09E6DE37652DEE4775 /* App */,
 				C40BDC1E44D196EE831FF7F0 /* Audio */,
 				80BBAB13B761D4324390668E /* LiveActivity */,
@@ -909,7 +911,6 @@
 		E521BE11427C642DCD4E5AF1 /* StrapLog */ = {
 			isa = PBXGroup;
 			children = (
-				3835085E061359E4F4FA113C /* Alerts */,
 				0457F6A3BD1D57BA776452ED /* App */,
 				DCFFD2E3724DDEA54504419C /* Help */,
 				5FC908C1B5E8F0B0F7364D71 /* Intents */,
@@ -1441,7 +1442,7 @@
 				CE7BF9054CD8B3A104E3CD29 /* HomeView.swift in Sources */,
 				6472F608490694F20E9FD56C /* LaunchOptions.swift in Sources */,
 				96D0C84D3367B546A2BCEC20 /* LicenseTextView.swift in Sources */,
-				90111E755328A951120E8279 /* LinkAlertNotifier.swift in Sources */,
+				F3BB26F00A5EB41A485E32D3 /* LinkAlertNotifier.swift in Sources */,
 				FFFDA555FB579AEA52E1A1C3 /* LinkStatus+Heart.swift in Sources */,
 				69D419E57A59D1751BA6DDC6 /* LiveActivityDisplay.swift in Sources */,
 				0AB6EF16A1337E4AC86C3301 /* LiveMarkedLine.swift in Sources */,
@@ -1542,6 +1543,7 @@
 				850AFDED02E906F4ECB5F565 /* HeroNumber.swift in Sources */,
 				F56FC13ED228BE6EF65A41C3 /* HomeView.swift in Sources */,
 				0877E0050DCD918344114C05 /* LaunchOptions.swift in Sources */,
+				EF20697464CF10B5E94CFCEF /* LinkAlertNotifier.swift in Sources */,
 				B8507E6A707E343EA238BECB /* LinkStatus+Heart.swift in Sources */,
 				AE7D30BBF6F13E70FD6AED9A /* LiveActivityDisplay.swift in Sources */,
 				6D823B47E1118FBC5A87E698 /* LiveMarkedLine.swift in Sources */,
