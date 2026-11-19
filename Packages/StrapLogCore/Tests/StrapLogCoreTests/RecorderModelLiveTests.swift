@@ -134,7 +134,7 @@ struct RecorderModelLiveTests {
     func pacerWhileIdle() async throws {
         await model.startPacer(breathsPerMinute: 5)
         #expect(model.pacer == BreathingPacer(breathsPerMinute: 5, startedAtMs: clock.nowMs()))
-        #expect(model.pacerScreenShown)
+        #expect(!model.pacerScreenShown, "starting the pacer alone opens no screen (Training steps restart it)")
         await model.startPacer(breathsPerMinute: 6)
         await model.stopPacer()
         #expect(model.pacer == nil)
@@ -217,7 +217,7 @@ struct RecorderModelLiveTests {
         #expect(cues.stops == 1)
     }
 
-    @Test("leaving the pacer screen keeps the pacer and its cues running; Start shows the screen")
+    @Test("leaving the pacer screen keeps the pacer and its cues running; a bare startPacer leaves it closed")
     func hideScreenKeepsPacer() async throws {
         model.showPacerScreen(true)
         #expect(model.pacerScreenShown && model.pacer == nil)
@@ -227,7 +227,7 @@ struct RecorderModelLiveTests {
         #expect(!model.pacerScreenShown && model.pacer != nil)
         #expect(try strings("SELECT kind FROM event ORDER BY id") == ["start", "pacer_start"])
         await model.startPacer(breathsPerMinute: 5)
-        #expect(model.pacerScreenShown)
+        #expect(!model.pacerScreenShown)
 
         let (cueing, cues, sleeper) = try cueingModel(limit: 0)
         await cueing.startPacer(breathsPerMinute: 6)
@@ -251,5 +251,26 @@ struct RecorderModelLiveTests {
         #expect(PacerSettings.rate(2) == BreathingPacer.rates.lowerBound)
         #expect(PacerSettings.rate(12) == BreathingPacer.rates.upperBound)
         #expect(PacerSettings.rate(.nan) == BreathingPacer.defaultRate)
+    }
+
+    @Test("setup and session: Start opens the session at the setup's rate and ratio, Stop returns to setup, the wind buttons leave and come back")
+    func setupAndSession() async {
+        model.togglePacer()
+        #expect(model.pacerSetupShown && !model.pacerScreenShown)
+        model.setPacerRate(5.5)
+        model.setPacerRatio(.fourSix)
+        await model.startPacerSession()
+        #expect(model.pacer == BreathingPacer(breathsPerMinute: 5.5, ratio: .fourSix, startedAtMs: clock.nowMs()))
+        #expect(model.pacerScreenShown)
+        model.leavePacerSession()
+        #expect(!model.pacerScreenShown && !model.pacerSetupShown && model.pacer != nil)
+        model.togglePacer()
+        #expect(model.pacerScreenShown && !model.pacerSetupShown, "a running pacer reopens the session")
+        await model.endPacerSession()
+        #expect(model.pacer == nil && !model.pacerScreenShown)
+        model.togglePacer()
+        #expect(model.pacerSetupShown)
+        model.togglePacer()
+        #expect(!model.pacerSetupShown)
     }
 }

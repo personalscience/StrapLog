@@ -121,6 +121,7 @@ public final class TrainingRunner {
         voice.begin()
         defer {
             voice.end()
+            model.showPacerScreen(false)
             self.script = nil
             step = nil
             stepEndsAtMs = nil
@@ -130,6 +131,7 @@ public final class TrainingRunner {
         if !model.link.isConnected { return refuse(notConnected) }
         await model.start(.breathing, name: script.recordingName, rawMotion: script.rawMotion)
         guard let id = model.activeRecording?.id else { return refuse("Could not start the recording.") }
+        model.showPacerScreen(true)
         do {
             for (i, step) in script.steps.enumerated() {
                 try await perform(step, note: i == 0 ? script.stamp : nil, recordingId: id)

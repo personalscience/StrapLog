@@ -1,0 +1,98 @@
+import StrapLogCore
+import SwiftUI
+import UIKit
+
+/// The breathing session, full screen over everything while `RecorderModel.pacerScreenShown`
+/// (straplog-ffr.2). No scrolling: the flower gives way to the panels below it
+/// (`BreathingSessionDisplay.flower`). Top right, the wind button leaves it with the pacer still
+/// running; top left during a Training run, the step and time left, with Cancel. The screen
+/// stays awake while it is up.
+struct BreathingSessionScreen: View {
+    let model: RecorderModel
+    var training: TrainingRunner?
+
+    var body: some View {
+        let trainingRuns = training?.isRunning == true
+        let display = BreathingSessionDisplay(model: model, trainingRuns: trainingRuns, device: AppBrand.current.device)
+        VStack(spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                if let training, trainingRuns { trainingLine(training) }
+                Spacer()
+                Button("Leave session", systemImage: "wind") { model.leavePacerSession() }
+                    .labelStyle(.iconOnly)
+                    .symbolVariant(.circle.fill)
+                    .font(.title2)
+                    .accessibilityIdentifier("sessionLeave")
+            }
+            Spacer(minLength: 0)
+            if let pacer = display.pacer {
+                BreathingPacerView(pacer: pacer, pulse: display.pulsesOnBeat ? model.ecg.pulse : nil,
+                                   measured: display.followsBreath ? model.breath?.volume : nil,
+                                   diameter: Self.diameter(display.flower))
+            } else {
+                Text("Get ready").font(.title3).foregroundStyle(.secondary)
+                    .frame(height: Self.diameter(display.flower))
+                    .accessibilityIdentifier("sessionGetReady")
+            }
+            if let caption = display.breathCaption {
+                Text(caption).font(.footnote).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("breathCaption")
+            }
+            Text(display.heartRate).font(.callout.monospacedDigit()).foregroundStyle(.secondary)
+                .accessibilityIdentifier("pacerHeartRate")
+            if display.showsECG {
+                if let waiting = display.ecgWaiting {
+                    Text(waiting).font(.footnote).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, minHeight: 110)
+                        .accessibilityIdentifier("ecgWaiting")
+                } else {
+                    EcgStripView(trace: model.ecg, pacer: display.pacer)
+                }
+            }
+            if display.showsRSA, let pacer = display.pacer {
+                RSAPanel(reading: model.rsa, pacer: pacer, connected: model.link.isConnected)
+            }
+            Spacer(minLength: 0)
+            HStack {
+                if let stopTitle = display.stopTitle {
+                    Button(stopTitle, systemImage: "stop.fill") { Task { await model.endPacerSession() } }
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier("pacerStop")
+                }
+                if display.offersRecord {
+                    Button("Record this session", systemImage: "record.circle") {
+                        Task { await model.start(.breathing, name: "") }
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("pacerRecord")
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+        }
+        .padding()
+        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+    }
+
+    private func trainingLine(_ training: TrainingRunner) -> some View {
+        HStack(spacing: 12) {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                Text(Formats.trainingSessionLine(training.step, secondsLeft: training.secondsLeft(
+                    atMs: Int64(context.date.timeIntervalSince1970 * 1000))))
+                    .font(.callout.monospacedDigit())
+                    .accessibilityIdentifier("trainingStep")
+            }
+            Button("Cancel", role: .destructive) { training.cancel() }
+                .accessibilityIdentifier("trainingCancel")
+        }
+    }
+
+    private static func diameter(_ size: BreathingSessionDisplay.FlowerSize) -> CGFloat {
+        switch size {
+        case .full: 280
+        case .compact: 190
+        case .small: 130
+        }
+    }
+}

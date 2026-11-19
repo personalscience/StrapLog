@@ -240,6 +240,8 @@ struct RecorderModelTests {
 
         let t0 = clock.nowMs()
         await model.startPacer(breathsPerMinute: 6)
+        #expect(spy.calls.last == false, "not until the session screen is up")
+        model.showPacerScreen(true)
         #expect(spy.calls.last == true)
         let chest = SyntheticChest(lung: { t in (1 - cos(2 * .pi * Double(t - t0 - 500) / 10_000)) / 2 })
         var script: [FakeHeartSource.Step] = []

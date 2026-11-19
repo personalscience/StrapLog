@@ -3,6 +3,12 @@
 /// inline. The views only lay it out. `device` is the sensor's noun (`AppBrand.current.device`,
 /// e.g. `strap`), which Core does not know.
 public struct BreathingSessionDisplay: Equatable {
+    /// How much room the flower gets on the session screen, which does not scroll: it gives way
+    /// first to the RSA panel and the ECG strip below it.
+    public enum FlowerSize: Sendable, Equatable {
+        case full, compact, small
+    }
+
     /// No pacer and no Training run: pick a rate and ratio and start.
     public let showsSetup: Bool
     /// Your resonance rate above the stepper, with a sensor that has beat-accurate RR.
@@ -11,8 +17,7 @@ public struct BreathingSessionDisplay: Equatable {
     public let offersUseResonance: Bool
     /// A running pacer: the flower, the heart rate and (unless Training runs it) Stop and Record.
     public let pacer: BreathingPacer?
-    /// The flower is smaller so the RSA panel fits below it.
-    public let compactFlower: Bool
+    public let flower: FlowerSize
     /// The flower pulses on each ECG beat.
     public let pulsesOnBeat: Bool
     /// The flower follows the measured breath, captioned by `breathCaption`.
@@ -47,7 +52,8 @@ public struct BreathingSessionDisplay: Equatable {
         resonance = model.capabilities.beatToBeat ? model.resonance : nil
         offersUseResonance = resonance.map { model.pacerRate != $0.rate } ?? false
         self.pacer = pacer
-        compactFlower = model.rsaShown
+        let below = [model.rsaShown && pacer != nil, model.ecgShown].filter { $0 }.count
+        flower = below == 0 ? .full : below == 1 ? .compact : .small
         pulsesOnBeat = model.ecgShown
         followsBreath = model.breathOn
         breathCaption = !model.breathOn ? nil

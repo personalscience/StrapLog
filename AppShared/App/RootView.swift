@@ -1,8 +1,9 @@
 import StrapLogCore
 import SwiftUI
 
-/// Home while idle, Recording while a recording is open (including one resumed at launch), and
-/// the pacer screen over either while the toolbar's wind button has it shown.
+/// Home while idle, Recording while a recording is open (including one resumed at launch), the
+/// pacer setup in place of either while the toolbar's wind button has it shown, and the breathing
+/// session full screen over everything while it runs.
 struct RootView: View {
     let model: RecorderModel
     /// The app's guide, shown from the toolbar; nil hides the button.
@@ -15,8 +16,8 @@ struct RootView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if model.pacerScreenShown {
-                    PacerScreen(model: model, training: training)
+                if model.pacerSetupShown {
+                    PacerSetupScreen(model: model, training: training)
                 } else if model.isRecording {
                     RecordingView(model: model)
                 } else {
@@ -42,6 +43,9 @@ struct RootView: View {
                     }
                 }
             }
+        }
+        .fullScreenCover(isPresented: .init(get: { model.pacerScreenShown }, set: { if !$0 { model.showPacerScreen(false) } })) {
+            BreathingSessionScreen(model: model, training: training)
         }
         .sheet(isPresented: $showingHelp) { help?() }
         .sheet(isPresented: $showingDevice) {

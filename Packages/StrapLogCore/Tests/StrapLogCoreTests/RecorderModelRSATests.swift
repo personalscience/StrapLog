@@ -42,6 +42,9 @@ struct RecorderModelRSATests {
         #expect(model.rsa == nil, "no pacer")
 
         await model.startPacer(breathsPerMinute: 6)
+        await play(beats(3))
+        #expect(model.rsa == nil, "no session screen")
+        model.showPacerScreen(true)
         await play(beats(30))
         let reading = try #require(model.rsa, "works with no recording open")
         #expect(reading.trace.count == 30)
@@ -79,6 +82,7 @@ struct RecorderModelRSATests {
     func rateChange() async throws {
         model.setRSA(true)
         await model.startPacer(breathsPerMinute: 6)
+        model.showPacerScreen(true)
         await play(beats(30))
         #expect(model.rsa?.breaths.isEmpty == false)
         await model.startPacer(breathsPerMinute: 8)
@@ -92,6 +96,7 @@ struct RecorderModelRSATests {
     func disconnect() async throws {
         model.setRSA(true)
         await model.startPacer(breathsPerMinute: 6)
+        model.showPacerScreen(true)
         await play(beats(30) + [.emit(.disconnected(reason: nil))])
         #expect(model.rsa == nil)
         await play(beats(2))
@@ -104,6 +109,7 @@ struct RecorderModelRSATests {
         model.setRSA(true)
         await model.start(name: "paced")
         await model.startPacer(breathsPerMinute: 6)
+        model.showPacerScreen(true)
         await play(beats(30))
         #expect(model.rsa?.trace.count == 30)
         #expect(model.beatCount == 30)
@@ -116,6 +122,7 @@ struct RecorderModelRSATests {
         let model = RecorderModel(database: database, exports: ExportFolder(local: dir), clock: clock, defaults: defaults)
         let armband = SensorCapabilities(ecg: false, placement: .arm, optical: true, beatToBeat: false)
         await model.startPacer(breathsPerMinute: 6)
+        model.showPacerScreen(true)
         await model.consume(HeartSourceSpy(FakeHeartSource(clock: clock, script: beats(30)), capabilities: armband))
         #expect(model.rsaOn)
         #expect(!model.rsaShown)

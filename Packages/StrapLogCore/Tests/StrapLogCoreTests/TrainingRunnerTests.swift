@@ -336,6 +336,16 @@ struct TrainingRunnerTests {
         #expect(try markers().last?.label == "end")
     }
 
+    @Test("a run opens the session screen and closes it when it ends")
+    func sessionScreen() async throws {
+        await connect()
+        var shownMidRun = false
+        let sleeper = HookSleeper(clock: clock, hooks: [5: { @MainActor [model] in shownMidRun = model.pacerScreenShown }])
+        _ = await run(.rehearsal, sleeper: sleeper)
+        #expect(shownMidRun)
+        #expect(!model.pacerScreenShown)
+    }
+
     @Test("Cancel stops the pacer, logs aborted, and saves the recording")
     func cancel() async throws {
         await connect()

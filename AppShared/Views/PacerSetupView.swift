@@ -30,7 +30,7 @@ struct PacerSetupView: View {
         .pickerStyle(.segmented)
         .accessibilityIdentifier("pacerRatio")
         Button {
-            Task { await model.startPacer(breathsPerMinute: model.pacerRate, ratio: model.pacerRatio) }
+            Task { await model.startPacerSession() }
         } label: {
             Label("Start pacer", systemImage: "wind").frame(maxWidth: .infinity)
         }

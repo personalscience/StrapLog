@@ -261,6 +261,14 @@ enum Formats {
         return step.label + rate + left
     }
 
+    /// A Training run's step on the session screen, e.g. `5.5/min · 1:23 left`, or the step's
+    /// label for an unpaced one (`hold_1 · 0:20 left`).
+    static func trainingSessionLine(_ step: TrainingStep?, secondsLeft: Int?) -> String {
+        guard let step else { return "Starting…" }
+        let what = step.pacerRate.map { String(format: "%.1f/min", $0) } ?? step.label
+        return what + (secondsLeft.map { " · \(elapsed(ms: Int64($0) * 1000)) left" } ?? "")
+    }
+
     // MARK: Heart follows breath (RSA)
 
     /// The fitted 4-breath swing, e.g. `8.6 bpm`; a dash before the first fit.

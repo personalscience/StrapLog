@@ -42,8 +42,11 @@ public final class RecorderModel {
     /// The running breathing pacer, or nil. It runs with or without a recording; only a
     /// recording's `pacer_start`/`pacer_stop` events are saved.
     public private(set) var pacer: BreathingPacer?
-    /// Whether the pacer screen is shown in place of Home or Recording (`showPacerScreen`).
+    /// Whether the full-screen breathing session is up (`showPacerScreen`); the ECG, breath and
+    /// RSA streams run only while it is (straplog-ffr.2).
     public private(set) var pacerScreenShown = false
+    /// Whether the pacer setup screen is shown in place of Home or Recording (`showPacerSetup`).
+    public private(set) var pacerSetupShown = false
     /// Whether the pacer screen shows the live ECG and pulses on its beats (`setECG`), remembered
     /// in `PacerSettings.ecgKey`. The strap streams ECG only while that screen is on screen.
     public private(set) var ecgOn: Bool
@@ -319,7 +322,6 @@ public final class RecorderModel {
         await stopPacer()
         let started = BreathingPacer(breathsPerMinute: breathsPerMinute, ratio: ratio, startedAtMs: clock.nowMs())
         pacer = started
-        showPacerScreen(true)
         pacerClock?.run(started)
         updateBreathTracking()
         updateRSATracking()
@@ -337,11 +339,40 @@ public final class RecorderModel {
         await perform { try await session.logPacerStop() }
     }
 
-    /// Shows or hides the pacer screen. A running pacer keeps running (and cueing) behind
-    /// Home or Recording; only `stopPacer` stops it.
+    /// Shows or hides the breathing session screen. A running pacer keeps running (and cueing)
+    /// behind Home or Recording; only `stopPacer` stops it.
     public func showPacerScreen(_ shown: Bool) {
         pacerScreenShown = shown
         updateStreams()
+    }
+
+    /// Shows or hides the pacer setup screen.
+    public func showPacerSetup(_ shown: Bool) {
+        pacerSetupShown = shown
+    }
+
+    /// Starts the pacer at the setup's rate and ratio and opens the session screen over it.
+    public func startPacerSession() async {
+        await startPacer(breathsPerMinute: pacerRate, ratio: pacerRatio)
+        showPacerScreen(true)
+    }
+
+    /// Stops the pacer and closes the session screen, back to the setup.
+    public func endPacerSession() async {
+        await stopPacer()
+        showPacerScreen(false)
+    }
+
+    /// The session screen's wind button: leaves it and the setup for Home or Recording, the pacer
+    /// still running behind them.
+    public func leavePacerSession() {
+        showPacerScreen(false)
+        showPacerSetup(false)
+    }
+
+    /// The toolbar's wind button: back to a running session, else the setup in or out.
+    public func togglePacer() {
+        if pacer != nil { showPacerScreen(true) } else { showPacerSetup(!pacerSetupShown) }
     }
 
     /// Turns the pacer screen's live ECG and beat pulse on or off, and remembers it.

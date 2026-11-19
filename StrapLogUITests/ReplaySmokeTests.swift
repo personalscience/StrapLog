@@ -174,14 +174,14 @@ final class ReplaySmokeTests: XCTestCase {
         XCTAssertTrue(toggle.waitForExistence(timeout: 5), "the pacer is in the toolbar while idle")
         toggle.tap()
         let start = app.buttons["pacerStart"]
-        XCTAssertTrue(start.waitForExistence(timeout: 5), "the pacer has a screen of its own")
+        XCTAssertTrue(start.waitForExistence(timeout: 5), "the pacer has a setup screen of its own")
         start.tap()
         let instruction = app.staticTexts["pacerInstruction"]
         XCTAssertTrue(instruction.waitForExistence(timeout: 5))
         XCTAssertTrue(instruction.label.hasPrefix("Breathe"))
 
-        toggle.tap()
-        XCTAssertFalse(instruction.exists, "the wind button goes back to Home")
+        app.buttons["sessionLeave"].tap()
+        XCTAssertTrue(instruction.waitForNonExistence(timeout: 5), "the session's wind button goes back to Home")
         app.segmentedControls["activityPicker"].buttons["Other"].tap()
         let record = app.buttons["startButton"]
         XCTAssertTrue(app.scroll(to: record))
@@ -192,9 +192,7 @@ final class ReplaySmokeTests: XCTestCase {
         let stop = app.buttons["pacerStop"]
         XCTAssertTrue(stop.label.contains("6.0/min"))
         stop.tap()
-        XCTAssertTrue(start.waitForExistence(timeout: 5))
-        toggle.tap()
-        XCTAssertTrue(app.buttons["stopButton"].waitForExistence(timeout: 5), "back to the recording")
+        XCTAssertTrue(app.buttons["stopButton"].waitForExistence(timeout: 5), "Stop closes the session, back to the recording")
     }
 
     @MainActor
@@ -214,7 +212,7 @@ final class ReplaySmokeTests: XCTestCase {
         record.tap()
         XCTAssertTrue(record.waitForNonExistence(timeout: 5), "no second recording can start from the pacer")
         XCTAssertTrue(app.buttons["pacerStop"].exists, "the pacer keeps running into the recording")
-        toggle.tap()
+        app.buttons["sessionLeave"].tap()
         XCTAssertTrue(app.buttons["stopButton"].waitForExistence(timeout: 5))
     }
 
