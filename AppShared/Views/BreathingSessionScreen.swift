@@ -40,6 +40,7 @@ struct BreathingSessionScreen: View {
             }
             Text(display.heartRate).font(.callout.monospacedDigit()).foregroundStyle(.secondary)
                 .accessibilityIdentifier("pacerHeartRate")
+            FollowGauges(display: display, swing: Formats.rsaSwing(model.rsa?.fit))
             if display.showsECG {
                 if let waiting = display.ecgWaiting {
                     Text(waiting).font(.footnote).foregroundStyle(.secondary)

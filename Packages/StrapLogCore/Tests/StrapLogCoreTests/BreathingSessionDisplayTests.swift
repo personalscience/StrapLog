@@ -26,6 +26,7 @@ struct BreathingSessionDisplayTests {
         #expect(d.showsSetup && d.pacer == nil && d.stopTitle == nil && !d.offersRecord)
         #expect(d.heartRate == "-- bpm")
         #expect(d.breathCaption == nil && d.ecgWaiting == nil && !d.showsRSA && d.flower == .full)
+        #expect(d.breathGauge == nil && d.heartGauge == nil && d.verdict == nil)
         #expect(d.ecgDetail == "The strap's live ECG, with a pulse on each beat")
         #expect(d.breathDetail.contains("read by the strap"))
         #expect(!display(training: true).showsSetup)
@@ -54,6 +55,7 @@ struct BreathingSessionDisplayTests {
         #expect(d.breathCaption == "Your breath needs the strap connected")
         #expect(d.showsECG && d.ecgWaiting == "ECG needs the strap connected")
         #expect(d.showsRSA && d.flower == .small && d.pulsesOnBeat && d.followsBreath)
+        #expect(d.breathGauge == "—" && d.heartGauge == "—" && d.verdict == nil, "no readings yet")
     }
 
     @Test("the Use button hides once the pacer is at your resonance rate")

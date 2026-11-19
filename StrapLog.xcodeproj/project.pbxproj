@@ -31,6 +31,7 @@
 		185FEB89DB5497BCF261B9C7 /* PacerSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ABEBF247AD2D59077207293 /* PacerSetupView.swift */; };
 		19A828ECE45D764939F3FF70 /* FormatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD9B1CEB7C173FA446ADF740 /* FormatsTests.swift */; };
 		19FCEDE6E3D38D3C276A8A5A /* TrainingSlot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 042A781B1CF0291F64998616 /* TrainingSlot.swift */; };
+		1AAFA1D0759DF64E96BB05CF /* RSAPeakView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14031982A9E318F76165C1B2 /* RSAPeakView.swift */; };
 		1AB56F48D329D40DC20A1FED /* GuideBook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B454C5A912AFCDA3EC79691 /* GuideBook.swift */; };
 		1ABBBF3337BE973C324299DB /* HelpRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46015B49DFD7CF3E7C9F960C /* HelpRoute.swift */; };
 		1BCEC5BF7206F1D05BD345D0 /* MarkNextIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5990ECFEC25A9AA23909F07E /* MarkNextIntent.swift */; };
@@ -39,6 +40,7 @@
 		213BD5B42015C8D93D4AF12B /* rsa-6.json in Resources */ = {isa = PBXBuildFile; fileRef = 590DFC44E4F98E1454618043 /* rsa-6.json */; };
 		213E6064C549941F43BCB490 /* TrendChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB8EF7AAC11B29923B7CCCAC /* TrendChart.swift */; };
 		22AA87E24C7BDD1BF2499410 /* WatchPendingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5242B3303D3647F75E01A20B /* WatchPendingView.swift */; };
+		27D24240CA1DE0275A8095C6 /* FollowGauges.swift in Sources */ = {isa = PBXBuildFile; fileRef = F08C1F6DDD6A7D5D732E8CF5 /* FollowGauges.swift */; };
 		2AFB706486EF36B55F9939B0 /* BreathingPacerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DF7FA80EAC7B480C0B167AC /* BreathingPacerView.swift */; };
 		2B57AF76460690ED27E4DEC8 /* StrapLogShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B60072C66DA7D2BDF0D5D17 /* StrapLogShortcuts.swift */; };
 		2D35B8EDAD390F74B7F54858 /* RecordingLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BB3C07F99A99DD61AA836F8 /* RecordingLiveActivity.swift */; };
@@ -50,6 +52,7 @@
 		388073622F7A37D2C726920A /* RSARunRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3B965BDC4B209CECD362370 /* RSARunRow.swift */; };
 		3C11B13ADFD74D4D22F21B8E /* GuideImages.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8F06C3930BCA5236310DFEF6 /* GuideImages.xcassets */; };
 		3E9A985FC691C057CFDB7FF2 /* FinderCurveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55665543076A22E3263A963D /* FinderCurveView.swift */; };
+		3E9A9A9C578556FFC654ADC7 /* RSAPeakView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14031982A9E318F76165C1B2 /* RSAPeakView.swift */; };
 		404BC5D1F0D64DDB88441F0E /* PulseWave.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90C29A482F1072D038FF1D6D /* PulseWave.swift */; };
 		406D00D6B9E5DC3330EA98F4 /* SpokenTraining.swift in Sources */ = {isa = PBXBuildFile; fileRef = 809CE64A972741CDF067E8FF /* SpokenTraining.swift */; };
 		4149814D6016F012B2B88DA1 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0D012E96207D6903E4A99D9 /* RootView.swift */; };
@@ -64,7 +67,6 @@
 		463379091EC69350292CF73D /* LiveRecordingAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C34ED074CC30BA085EEE046 /* LiveRecordingAttributes.swift */; };
 		4760D29377E5A18EF34EDD2B /* StrapScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF077986A9081AE0F646C2F1 /* StrapScanner.swift */; };
 		488E950BB6061D01D1A5E1EF /* AppStoreScreenshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF63ACCB50233AABE1EE62B0 /* AppStoreScreenshots.swift */; };
-		4E67A08556055A56C695CEE0 /* RSASwingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78C649A15FA74B13EC0B4E94 /* RSASwingView.swift */; };
 		518BE349F18B22124310932E /* StopFromLiveActivityIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99AEBC2FB8B847F474BBA46A /* StopFromLiveActivityIntent.swift */; };
 		55B22B900FB1F84127A44341 /* LiveMetricLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2921990E24264C14F324C4DA /* LiveMetricLabel.swift */; };
 		562A4D35D75CBE215D160733 /* StopRecordingIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C9C73CC0AFE53997BB3E887 /* StopRecordingIntent.swift */; };
@@ -138,12 +140,12 @@
 		98AFECA5E9D8560B52E8F8AE /* RecordingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62A876E7964E0255F59141F5 /* RecordingView.swift */; };
 		99ABD0408980CDD0FAFC9859 /* StrapLogApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7C5E8F08B4B5D567B2052D6 /* StrapLogApp.swift */; };
 		9B49ECE744682F70866C7FA5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0F900B418F2433FFA87A91B7 /* Assets.xcassets */; };
+		9B77C47498CCF6692E1C572B /* FollowGauges.swift in Sources */ = {isa = PBXBuildFile; fileRef = F08C1F6DDD6A7D5D732E8CF5 /* FollowGauges.swift */; };
 		9D2051310848546A0CF217EF /* RSAPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1DD233B8550B6372D6A7CE5 /* RSAPanel.swift */; };
 		A4E06A33A0FC27E3F258B8D8 /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0D32AF66130E478D5ACF9D7 /* ShareSheet.swift */; };
 		A5DB5F1A5E8C20BAEE6D134D /* HRVKit in Frameworks */ = {isa = PBXBuildFile; productRef = 38A30B8A880731261E37530F /* HRVKit */; };
 		A602A2A3D8202C76555A45DD /* ActivityQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7EF227A076057A13F3E66B9 /* ActivityQuery.swift */; };
 		A8687EC1206F44C5EC203D8A /* XCUIApplication+Scroll.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2813D0DFBBDCA2918F1C146 /* XCUIApplication+Scroll.swift */; };
-		A936660D3BC9EDFB31BD2BDE /* RSASwingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78C649A15FA74B13EC0B4E94 /* RSASwingView.swift */; };
 		A94871E53FB0F3F01CA7AF68 /* RecordingComplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71F4B5FD1F8B67483F169560 /* RecordingComplication.swift */; };
 		A9779F70A7B9DFC9FC05C910 /* MarkFromLiveActivityIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF25977C59EE9E25E43E90DE /* MarkFromLiveActivityIntent.swift */; };
 		AA48F69D3FE4946D63B05B23 /* HeartFollowsBreathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 885DD1B24066D703665DF2C7 /* HeartFollowsBreathTests.swift */; };
@@ -342,6 +344,7 @@
 		0F900B418F2433FFA87A91B7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		11681A8B207CE7FE02D727C1 /* GuideParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideParserTests.swift; sourceTree = "<group>"; };
 		1370AE447108137639A66380 /* BreathingSessionScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreathingSessionScreen.swift; sourceTree = "<group>"; };
+		14031982A9E318F76165C1B2 /* RSAPeakView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RSAPeakView.swift; sourceTree = "<group>"; };
 		17AFF1C1324C354A0828AC1B /* LaunchOptionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchOptionsTests.swift; sourceTree = "<group>"; };
 		1A98BFF647C3FB26BE9F5A90 /* StrapLogWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = StrapLogWatch.entitlements; sourceTree = "<group>"; };
 		1E4495555FC839EC8B8E7474 /* LiveMarkedLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveMarkedLine.swift; sourceTree = "<group>"; };
@@ -399,7 +402,6 @@
 		772CF86972B76494B36BE609 /* WristHaptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WristHaptics.swift; sourceTree = "<group>"; };
 		7742A3D1D8E7F99E663B782F /* AppBrand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBrand.swift; sourceTree = "<group>"; };
 		77C5FFEF83BEA25D84A23C34 /* Zip.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Zip.txt; sourceTree = "<group>"; };
-		78C649A15FA74B13EC0B4E94 /* RSASwingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RSASwingView.swift; sourceTree = "<group>"; };
 		7908B02825ED3D224A620B6B /* Acknowledgement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Acknowledgement.swift; sourceTree = "<group>"; };
 		7B10FF783C74BC3306EFBEE8 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		7B6DC1C10916A1DD5AFF9C87 /* SwiftProtobuf.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = SwiftProtobuf.txt; sourceTree = "<group>"; };
@@ -472,6 +474,7 @@
 		EED0D5B0530DAE1E78597EA9 /* AppBrand+StrapLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppBrand+StrapLog.swift"; sourceTree = "<group>"; };
 		EF25977C59EE9E25E43E90DE /* MarkFromLiveActivityIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkFromLiveActivityIntent.swift; sourceTree = "<group>"; };
 		EFA94BD3AD123A203668486F /* LinkAlertNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkAlertNotifier.swift; sourceTree = "<group>"; };
+		F08C1F6DDD6A7D5D732E8CF5 /* FollowGauges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowGauges.swift; sourceTree = "<group>"; };
 		F0D32AF66130E478D5ACF9D7 /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
 		F125B622CDD7ECFB209419AD /* RSATraceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RSATraceView.swift; sourceTree = "<group>"; };
 		F1BDEDDA9C9C44B2D1AD1635 /* DeviceSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceSheet.swift; sourceTree = "<group>"; };
@@ -783,6 +786,7 @@
 				B11578EAF74693C9BAC866DB /* EcgStripView.swift */,
 				55665543076A22E3263A963D /* FinderCurveView.swift */,
 				3A4C4A3D51AD6B6694C73012 /* FinderResultView.swift */,
+				F08C1F6DDD6A7D5D732E8CF5 /* FollowGauges.swift */,
 				0715931948E272C6F0BA53EF /* HeartLinkButton.swift */,
 				53F6E8DE425DCF1F328114FC /* HeartRateTile.swift */,
 				47BC0BB9F1D554004CD21BB0 /* HeroNumber.swift */,
@@ -802,8 +806,8 @@
 				62A876E7964E0255F59141F5 /* RecordingView.swift */,
 				5A6FD2EAABB19BA73014CD84 /* RSABreathBars.swift */,
 				E1DD233B8550B6372D6A7CE5 /* RSAPanel.swift */,
+				14031982A9E318F76165C1B2 /* RSAPeakView.swift */,
 				D3B965BDC4B209CECD362370 /* RSARunRow.swift */,
-				78C649A15FA74B13EC0B4E94 /* RSASwingView.swift */,
 				F125B622CDD7ECFB209419AD /* RSATraceView.swift */,
 				9A3D129946274C578A7B89AB /* SensorStrip.swift */,
 				76EEA423294C918C372D524D /* SessionSummaryCard.swift */,
@@ -1437,6 +1441,7 @@
 				AA7FD485D2612045629E6BDE /* EcgStripView.swift in Sources */,
 				B33E794D2CF3A12FEA2B4657 /* FinderCurveView.swift in Sources */,
 				951BF6E98B2564B6A83ABA1A /* FinderResultView.swift in Sources */,
+				9B77C47498CCF6692E1C572B /* FollowGauges.swift in Sources */,
 				DDC88B6FC2396D3B40B38878 /* Formats.swift in Sources */,
 				709EDC933723275730834E4A /* Guide.swift in Sources */,
 				0E3B34C945B2FDB082D85C96 /* GuideBlock.swift in Sources */,
@@ -1474,8 +1479,8 @@
 				887465B9159F5A573043D639 /* PulseWave.swift in Sources */,
 				5EF9C07183529F086A6F8193 /* RSABreathBars.swift in Sources */,
 				455398F1FC78EAA9220F5AF2 /* RSAPanel.swift in Sources */,
+				3E9A9A9C578556FFC654ADC7 /* RSAPeakView.swift in Sources */,
 				75EBE14F141EE449546D6830 /* RSARunRow.swift in Sources */,
-				4E67A08556055A56C695CEE0 /* RSASwingView.swift in Sources */,
 				0448B1373DFE2752F443599F /* RSATraceView.swift in Sources */,
 				6F24F572B4BFB47DD499536C /* RecordingDetailView.swift in Sources */,
 				CB516EEB95488FF20765B554 /* RecordingRow.swift in Sources */,
@@ -1550,6 +1555,7 @@
 				59CF7CEEA19750D1E3B1B196 /* EcgStripView.swift in Sources */,
 				3E9A985FC691C057CFDB7FF2 /* FinderCurveView.swift in Sources */,
 				91653FA987BB920892C743C1 /* FinderResultView.swift in Sources */,
+				27D24240CA1DE0275A8095C6 /* FollowGauges.swift in Sources */,
 				652907BBBA37136890F36AC9 /* Formats.swift in Sources */,
 				7ED414C92D6B231CD2E34D36 /* HeartLinkButton.swift in Sources */,
 				DF1F88262D55B2BE79B88F33 /* HeartRateTile.swift in Sources */,
@@ -1575,8 +1581,8 @@
 				404BC5D1F0D64DDB88441F0E /* PulseWave.swift in Sources */,
 				E36C520FC7E0D8C14662E24A /* RSABreathBars.swift in Sources */,
 				9D2051310848546A0CF217EF /* RSAPanel.swift in Sources */,
+				1AAFA1D0759DF64E96BB05CF /* RSAPeakView.swift in Sources */,
 				388073622F7A37D2C726920A /* RSARunRow.swift in Sources */,
-				A936660D3BC9EDFB31BD2BDE /* RSASwingView.swift in Sources */,
 				15C05A7C0E88ED2012262195 /* RSATraceView.swift in Sources */,
 				EF7FCBDEA9CBEF538C17D17F /* RecordingDetailView.swift in Sources */,
 				CF165FBB5C51FD164BA4700F /* RecordingRow.swift in Sources */,

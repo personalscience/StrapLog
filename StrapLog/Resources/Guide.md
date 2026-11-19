@@ -455,32 +455,32 @@ Three switches under the pacer show what your body is doing. Each works only wit
 
 **Heartbeat (ECG)** shows the strap's live ECG under the pacer, with a dot on each beat and a line at each turn of the breath (teal in, indigo out). The flower pulses on each beat too, so you can start a breath on a beat. The ECG is for watching only: it isn't saved in the recording. It shows a second or so late, because the strap sends ECG in batches.
 
-**My breath** makes the flower follow your own breathing, read from the strap's motion sensor as your chest rises and falls. A dashed ring shows where the pacer wants you, so you can see whether you're ahead, behind or in step. For the first 20 seconds or so it shows "Finding your breath…" while it learns which way your chest moves, so follow the pacer closely at the start. After half a minute, **In step** shows how closely your breathing has followed the pacer over the last minute. Movement drowns out the breath: if you shift or turn, it asks you to hold still and then finds your breath again.
+**My breath** makes the flower follow your own breathing, read from the strap's motion sensor as your chest rises and falls. A dashed ring shows where the pacer wants you, so you can see whether you're ahead, behind or in step. For the first 20 seconds or so it shows "Finding your breath…" while it learns which way your chest moves, so follow the pacer closely at the start. After half a minute, the **Breath** gauge shows how closely your breathing has followed the pacer over the last minute. Movement drowns out the breath: if you shift or turn, it asks you to hold still and then finds your breath again.
 
 **Heart follows breath** shows RSA as it happens. The flower shrinks to make room for a chart of the last minute of heart rate, one dot per beat, over the pacer's breath (shaded: full lungs at the top). Below it:
 
-- **Swing**: how far your heart rate rises and falls with the breath over the last four breaths, in beats per minute. Push this one up. It grows as you near your resonance rate, and is usually larger in younger hearts.
-- **Sync**: how much of your heart rate's movement keeps time with the pacer. High when your heart follows the breath; low when you hold your breath, breathe at another pace, or ignore the chimes.
+- **Swing**, under the **Heart** gauge: how far your heart rate rises and falls with the breath over the last four breaths, in beats per minute. Push this one up. It grows as you near your resonance rate, and is usually larger in younger hearts.
+- **Heart** (sync): how much of your heart rate's movement keeps time with the pacer. High when your heart follows the breath; low when you hold your breath, breathe at another pace, or ignore the chimes.
 - **Where HR peaks**, against the turn from in to out. Green when it peaks about a tenth of a breath after the turn (1 second at 6 per minute), the timing you see at resonance; amber when near, red when far off, grey when sync is too low to judge.
 - One bar per breath: that breath's highest minus lowest heart rate. A gap means too few clean beats to measure.
 
 Swing and sync appear after four full breaths and follow your breathing about four breaths behind. They start afresh each time you change the rate. Nothing here is saved live; the recording keeps every beat, and the recording's page works the numbers out again afterwards.
 
-### In step and Sync
+### Breath and Heart
 
-Both are percentages measured against the pacer, but they check different things:
+With **My breath** or **Heart follows breath** on, two gauges sit under the flower. Both are percentages, but they check different things:
 
-- **In step** (the line under *Breathe in* / *Breathe out*, with **My breath** on) checks your **lungs**. It compares your chest's rise and fall, from the motion sensor, with the pacer's wave over the last minute. It is high when your breathing keeps the pacer's pace. It can't tell in from out by itself: it learns which way is "in" from the first 20 seconds, assuming you followed the pacer then. Drifting off the pacer after that scores low, but breathing opposite to it from the very start still reads as in step.
-- **Sync** (beside Swing, with **Heart follows breath** on) checks your **heart**. It is the share of your heart rate's rise and fall over the last four breaths that follows a wave at the pacer's pace. It counts any timing, so a heart that peaks late can still score high; **Where HR peaks** shows the timing.
+- **Breath** (*following the pacer*, with **My breath** on) checks your **lungs**. It compares your chest's rise and fall, from the motion sensor, with the pacer's wave over the last minute. It is high when your breathing keeps the pacer's pace. It can't tell in from out by itself: it learns which way is "in" from the first 20 seconds, assuming you followed the pacer then. Drifting off the pacer after that scores low, but breathing opposite to it from the very start still reads as following.
+- **Heart** (*following your breath*, with **Heart follows breath** on) checks your **heart**. It is the share of your heart rate's rise and fall over the last four breaths that follows a wave at the pacer's pace; the recording's page calls it **sync**. It counts any timing, so a heart that peaks late can still score high; **Where HR peaks** shows the timing. The **swing** sits under it.
 
-In step tells you whether you are following the pacer; Sync tells you whether your heart is following your breath. Read them together:
+Breath tells you whether you are following the pacer; Heart tells you whether your heart is following your breath. With both on, one line under the gauges reads them together. Breath counts as following from 30%, Heart from 60%:
 
-- **Both high**: you are breathing with the pacer and your heart is following. This is what you want.
-- **In step high, Sync low**: you are breathing well but your heart rate isn't rising and falling with it. This can happen at a rate far from your resonance rate, when you are tense, or when the strap is missing beats. Keep going, or try another rate.
-- **In step low, Sync low**: you are off the pacer. Slow down and match the chimes again.
-- **In step low, Sync high**: your heart is keeping the pace. Either you have drifted ahead of or behind the pacer, or the motion sensor isn't reading your breath well (after shifting position, or with the strap loose). Watch the dashed ring to tell which.
+- **Both high**: *Breathing with the pacer, and your heart is following.* This is what you want.
+- **Breath high, Heart low**: you are breathing well but your heart rate isn't rising and falling with it. This can happen at a rate far from your resonance rate, when you are tense, or when the strap is missing beats. Keep going, or try another rate.
+- **Breath low, Heart low**: you are off the pacer. Slow down and match the chimes again.
+- **Breath low, Heart high**: your heart is keeping the pace. Either you have drifted ahead of or behind the pacer, or the motion sensor isn't reading your breath well (after shifting position, or with the strap loose). Watch the dashed ring to tell which.
 
-In step needs half a minute of still breathing and is never saved. Sync is worked out again from the beats on the recording's page.
+Breath needs half a minute of still breathing and is never saved. Heart is worked out again from the beats on the recording's page.
 
 ### Find your resonance rate
 
