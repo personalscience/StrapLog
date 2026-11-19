@@ -186,14 +186,17 @@ struct RSAJudgementTests {
         CosinorFit(mean: 60, slope: 0, swing: 8, sync: sync, peakFraction: peak, n: 40)
     }
 
-    @Test("green within 0.1 breath of 0.6, amber within 0.2, red beyond, grey with no sync; wraps round the breath")
+    @Test("green within 0.1 breath of the target, amber within 0.2, red beyond, grey with no sync; wraps round the breath")
     func bands() {
-        #expect(RSAJudgement(fit(peak: 0.6)) == .onTarget)
-        #expect(RSAJudgement(fit(peak: 0.69)) == .onTarget)
-        #expect(RSAJudgement(fit(peak: 0.45)) == .near)
-        #expect(RSAJudgement(fit(peak: 0.85)) == .off)
-        #expect(RSAJudgement(fit(peak: 0.1)) == .off)
-        #expect(RSAJudgement(fit(peak: 0.6, sync: 0.29)) == .noRhythm)
+        let target = RSADefaults.peakTargetFraction
+        #expect(target == 0.56)
+        #expect(RSAJudgement(fit(peak: target)) == .onTarget)
+        #expect(RSAJudgement(fit(peak: target + 0.09)) == .onTarget)
+        #expect(RSAJudgement(fit(peak: target - 0.15)) == .near)
+        #expect(RSAJudgement(fit(peak: target + 0.25)) == .off)
+        #expect(RSAJudgement(fit(peak: target - 0.5)) == .off)
+        #expect(RSAJudgement(fit(peak: 0.95)) == .off, "0.39 breath round the near side")
+        #expect(RSAJudgement(fit(peak: target, sync: 0.29)) == .noRhythm)
     }
 
     @Test("bar scale: at least 10 bpm, else the largest swing rounded up")

@@ -8,6 +8,9 @@ final class BreathingSleeper: PacerSleeper {
     private let clock: FakeClock
     private let model: RecorderModel
     private let swing: @Sendable (Double) -> Double
+    /// When the last beat ended: the heart keeps its rhythm across sleeps, as a real one does,
+    /// so `BeatClock` sees no missing beats at the seams.
+    @MainActor private var lastBeatMs: Int64?
 
     init(clock: FakeClock, model: RecorderModel, swing: @escaping @Sendable (Double) -> Double) {
         self.clock = clock
@@ -20,16 +23,18 @@ final class BreathingSleeper: PacerSleeper {
     }
 
     @MainActor private func breathe(forMs ms: Int64) async {
-        let endMs = clock.nowMs() + ms
-        var atMs = clock.nowMs()
+        let nowMs = clock.nowMs()
+        let endMs = nowMs + ms
+        var atMs = lastBeatMs ?? nowMs
         var steps: [FakeHeartSource.Step] = []
         while true {
             let rr1024 = Int((60_000 / bpm(atMs: atMs) * 1.024).rounded())
             let rrMs = Int64(BeatTiming.ms(fromRR1024: rr1024).rounded())
             if atMs + rrMs > endMs { break }
-            steps += [.wait(ms: rrMs), .emit(.heartRate(bpm: 60, contact: true, rr1024: [rr1024]))]
+            steps += [.wait(ms: atMs + rrMs - max(atMs, nowMs)), .emit(.heartRate(bpm: 60, contact: true, rr1024: [rr1024]))]
             atMs += rrMs
         }
+        lastBeatMs = atMs
         await model.consume(FakeHeartSource(clock: clock, script: steps))
         clock.advance(byMs: endMs - clock.nowMs())
     }

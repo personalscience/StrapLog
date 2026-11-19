@@ -17,8 +17,10 @@ public enum RSADefaults {
     public static let traceSeconds = 60.0
 
     /// Where in the breath HR should peak (fraction from inhale start). Rik, 2026-11-15:
-    /// his followed 6/min steps peak at 0.64–0.73, so 0.6 rather than the textbook 0.5.
-    public static let peakTargetFraction = 0.6
+    /// his followed 6/min steps peak at 0.64–0.73, so 0.6 rather than the textbook 0.5, on beats
+    /// timed at phone receipt. `BeatClock` (straplog-80h.16) moved peaks 0.038 breath earlier
+    /// (median of 45 H10 runs, IQR 0.032–0.044), so 0.56 from 2026-11-18.
+    public static let peakTargetFraction = 0.56
     /// Distance from the target, in breaths, that still reads green and amber.
     public static let peakGreenBand = 0.1
     public static let peakAmberBand = 0.2

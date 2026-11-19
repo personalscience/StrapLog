@@ -195,14 +195,15 @@ public final class RecorderModel {
                 apply(event)
                 continue
             }
+            var beats: [TimedBeat] = []
             await perform {
-                try await session.ingest(event)
+                beats = try await session.ingest(event)
                 guard case .heartRate = event.payload,
                       let url = try await session.snapshotIfDue(into: exports.url(), everyMs: snapshotEveryMs)
                 else { return }
                 lastSnapshot = url
             }
-            apply(event)
+            apply(event, beats: beats)
             await perform {
                 if let resting = try await session.beginRestingIfDue() { markers.append(resting) }
             }
@@ -632,12 +633,12 @@ public final class RecorderModel {
         }
     }
 
-    private func apply(_ event: SensorEvent) {
+    /// `beats`: the HR notification's beats as the session timed them.
+    private func apply(_ event: SensorEvent, beats: [TimedBeat] = []) {
         switch event.payload {
-        case .heartRate(let bpm, let contact, let rr1024):
+        case .heartRate(let bpm, let contact, _):
             heartRate = bpm
             self.contact = contact
-            let beats = BeatTiming.beats(receivedAtMs: event.atMs, rr1024: rr1024)
             if rsaTracker != nil { for beat in beats { rsa = rsaTracker?.add(tEndMs: beat.tEndMs, rrMs: beat.rrMs) } }
             guard isRecording else { return }
             if let last = lastHeardAtMs { longestGapMs = max(longestGapMs, event.atMs - last) }

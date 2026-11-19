@@ -19,6 +19,8 @@ public actor RecordingSession {
     private let staleAfterMs: Int64
     private var link = Link.unknown
     private var lastBattery: Int?
+    /// Times every HR notification's beats, recording or not; restarts with each link.
+    private var beatClock = BeatClock()
     private var phase: AppPhase?
     /// Time of the active recording's latest snapshot, or its start; drives `snapshotIfDue`.
     private var lastSnapshotMs: Int64?
@@ -303,22 +305,37 @@ public actor RecordingSession {
 
     // MARK: Sensor events
 
-    public func ingest(_ event: SensorEvent) throws {
-        switch event.payload {
-        case .heartRate(let bpm, let contact, let rr1024):
-            guard let id = recordingId else { return }
-            try database.writer.write { db in
-                var n = HeartNotification(recordingId: id, receivedAtMs: event.atMs, hrBpm: bpm,
-                                          contact: contact, nRR: rr1024.count)
-                try n.insert(db)
-                for (i, timed) in BeatTiming.beats(receivedAtMs: event.atMs, rr1024: rr1024).enumerated() {
-                    var beat = Beat(recordingId: id, notificationId: n.id!, idx: i, rr1024: timed.rr1024,
-                                    tEndMsEst: timed.tEndMs)
-                    try beat.insert(db)
-                }
+    /// Records `event` if a recording is open. Returns the beats an HR notification carried,
+    /// timed, whether or not anything is recording: live displays use exactly what the rows hold.
+    @discardableResult
+    public func ingest(_ event: SensorEvent) throws -> [TimedBeat] {
+        guard case .heartRate(let bpm, let contact, let rr1024) = event.payload else {
+            try record(event)
+            return []
+        }
+        let beats = beatClock.place(receivedAtMs: event.atMs, rr1024: rr1024)
+        guard let id = recordingId else { return beats }
+        try database.writer.write { db in
+            var n = HeartNotification(recordingId: id, receivedAtMs: event.atMs, hrBpm: bpm,
+                                      contact: contact, nRR: rr1024.count)
+            try n.insert(db)
+            for (i, timed) in beats.enumerated() {
+                var beat = Beat(recordingId: id, notificationId: n.id!, idx: i, rr1024: timed.rr1024,
+                                tEndMsEst: timed.tEndMs)
+                try beat.insert(db)
             }
+        }
+        return beats
+    }
+
+    /// Everything but heart rate.
+    private func record(_ event: SensorEvent) throws {
+        switch event.payload {
+        case .heartRate:
+            break // `ingest` records it
 
         case .connected(let deviceId, let firmware):
+            beatClock = BeatClock()
             let wasConnected = if case .connected = link { true } else { false }
             link = .connected(deviceId: deviceId, firmware: firmware)
             guard let id = recordingId, !wasConnected else { return }
@@ -332,6 +349,7 @@ public actor RecordingSession {
             }
 
         case .disconnected(let reason):
+            beatClock = BeatClock()
             guard link != .disconnected else { return }
             link = .disconnected
             guard let id = recordingId else { return }
@@ -371,6 +389,7 @@ public actor RecordingSession {
             try log(poweredOn ? .bleOn : .bleOff, note: nil, recordingId: id, atMs: event.atMs)
 
         case .diagnostic(let note):
+            if note == SensorEvent.resubscribedNote { beatClock = BeatClock() }
             guard let id = recordingId else { return }
             try log(.diag, note: note, recordingId: id, atMs: event.atMs)
 

@@ -27,6 +27,10 @@ public struct SensorEvent: Sendable, Equatable {
         case diagnostic(String)
     }
 
+    /// The `diagnostic` note of a source that resubscribed to a silent HR stream: what follows
+    /// is fresh, not a held-back backlog, so beat timing starts afresh.
+    public static let resubscribedNote = "watchdog_resubscribe"
+
     /// Unix epoch ms UTC at which the phone received it.
     public var atMs: Int64
     public var payload: Payload

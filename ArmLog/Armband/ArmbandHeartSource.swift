@@ -159,7 +159,7 @@ final class ArmbandHeartSource: NSObject, HeartSource, @unchecked Sendable {
         case .resubscribe:
             if let c = heartRateCharacteristic {
                 Self.log.notice("HR silent: resubscribing")
-                diag("watchdog_resubscribe")
+                diag(SensorEvent.resubscribedNote)
                 p.setNotifyValue(false, for: c)
                 p.setNotifyValue(true, for: c)
             } else {
