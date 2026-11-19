@@ -370,6 +370,13 @@ public final class RecorderModel {
         showPacerSetup(false)
     }
 
+    /// The session screen's settings button: back to the setup, to change the switches, with the
+    /// pacer still running.
+    public func openPacerSetup() {
+        showPacerScreen(false)
+        showPacerSetup(true)
+    }
+
     /// The toolbar's wind button: back to a running session, else the setup in or out.
     public func togglePacer() {
         if pacer != nil { showPacerScreen(true) } else { showPacerSetup(!pacerSetupShown) }

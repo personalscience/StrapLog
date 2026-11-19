@@ -16,7 +16,14 @@ struct BreathingSessionScreen: View {
         let display = BreathingSessionDisplay(model: model, trainingRuns: trainingRuns, device: AppBrand.current.device)
         VStack(spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                if let training, trainingRuns { trainingLine(training) }
+                if let training, trainingRuns {
+                    trainingLine(training)
+                } else {
+                    Button("Pacer settings", systemImage: "slider.horizontal.3") { model.openPacerSetup() }
+                        .labelStyle(.iconOnly)
+                        .font(.title2)
+                        .accessibilityIdentifier("sessionSettings")
+                }
                 Spacer()
                 Button("Leave session", systemImage: "wind") { model.leavePacerSession() }
                     .labelStyle(.iconOnly)

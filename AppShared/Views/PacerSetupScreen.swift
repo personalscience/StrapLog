@@ -14,6 +14,8 @@ struct PacerSetupScreen: View {
                                               device: AppBrand.current.device)
         ScrollView {
             VStack(spacing: 20) {
+                Text("Breathing pacer").font(.title2.bold()).frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
                 if let training { TrainingPanel(runner: training) }
                 if display.showsSetup {
                     PacerSetupView(model: model, display: display)
