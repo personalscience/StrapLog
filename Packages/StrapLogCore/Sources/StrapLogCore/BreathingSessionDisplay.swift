@@ -42,8 +42,15 @@ public struct BreathingSessionDisplay: Equatable {
     /// The Heart gauge (the RSA panel shown): how much of the heart rate follows the breath,
     /// e.g. `88%`, or `—` before the first fit.
     public let heartGauge: String?
+    /// Under each gauge: what it measures and from where it counts as following (straplog-b1i).
+    public let breathGaugeCaption = "following the pacer (\(SessionHelp.percent(FollowVerdict.breathMin))+)"
+    public let heartGaugeCaption = "following your breath (\(SessionHelp.percent(FollowVerdict.heartMin))+)"
+    /// Under the swing in the Heart gauge.
+    public let swingCaption = "swing · higher is better"
     /// Under the gauges once both read (`FollowVerdict`).
     public let verdict: FollowVerdict?
+    /// The help sheet behind the screen's `?`: the parts on screen, explained.
+    public let help: [SessionHelpEntry]
     /// The ECG strip, or `ecgWaiting` in its place until samples arrive.
     public let showsECG: Bool
     /// e.g. `Waiting for ECG…`; nil once samples arrive or with ECG off.
@@ -80,6 +87,7 @@ public struct BreathingSessionDisplay: Equatable {
         heartGauge = showsRSA ? Self.percent(heartFollow) : nil
         verdict = breathGauge != nil && heartGauge != nil ? FollowVerdict(breath: breathFollow, heart: heartFollow) : nil
         showsECG = model.ecgShown
+        help = SessionHelp.entries(device: device, breath: model.breathOn, rsa: showsRSA, ecg: model.ecgShown)
         ecgWaiting = !model.ecgShown || !model.ecg.isEmpty ? nil
             : connected ? "Waiting for ECG…" : "ECG needs the \(device) connected"
         offersECG = model.capabilities.ecg

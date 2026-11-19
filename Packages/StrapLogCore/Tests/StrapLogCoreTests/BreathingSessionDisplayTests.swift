@@ -56,6 +56,9 @@ struct BreathingSessionDisplayTests {
         #expect(d.showsECG && d.ecgWaiting == "ECG needs the strap connected")
         #expect(d.showsRSA && d.flower == .small && d.pulsesOnBeat && d.followsBreath)
         #expect(d.breathGauge == "—" && d.heartGauge == "—" && d.verdict == nil, "no readings yet")
+        #expect(d.breathGaugeCaption == "following the pacer (30%+)")
+        #expect(d.heartGaugeCaption == "following your breath (60%+)")
+        #expect(d.help.map(\.title).contains("Bars") && d.help.contains { $0.title == "ECG" })
     }
 
     @Test("the Use button hides once the pacer is at your resonance rate")

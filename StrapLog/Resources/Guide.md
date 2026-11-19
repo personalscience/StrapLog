@@ -459,10 +459,12 @@ Three switches under the pacer show what your body is doing. Each works only wit
 
 **Heart follows breath** shows RSA as it happens. The flower shrinks to make room for a chart of the last minute of heart rate, one dot per beat, over the pacer's breath (shaded: full lungs at the top). Below it:
 
-- **Swing**, under the **Heart** gauge: how far your heart rate rises and falls with the breath over the last four breaths, in beats per minute. Push this one up. It grows as you near your resonance rate, and is usually larger in younger hearts.
+- **Swing**, under the **Heart** gauge: how far your heart rate rises and falls with the breath over the last four breaths, in beats per minute. Higher is better: push this one up. It grows as you near your resonance rate, and is usually larger in younger hearts.
 - **Heart** (sync): how much of your heart rate's movement keeps time with the pacer. High when your heart follows the breath; low when you hold your breath, breathe at another pace, or ignore the chimes.
-- **Where HR peaks**, against the turn from in to out. Green when it peaks about a tenth of a breath after the turn (1 second at 6 per minute), the timing you see at resonance; amber when near, red when far off, grey when sync is too low to judge.
-- One bar per breath: that breath's highest minus lowest heart rate. A gap means too few clean beats to measure.
+- **Where HR peaks**, against the turn from in to out, with its verdict in words (*on target*, *close*, *off target*). The **Aim** line beneath gives the target for your pace and ratio: just after you start breathing out at 1:1 (*Aim: 0.6 s into the out-breath* at 6 per minute), later with a shorter in-breath (1.6 s at 4:6, 2.3 s at 1:2), the timing you see at resonance. Green when on target, amber when close, red when far off, grey when sync is too low to judge. A second or two off is fine while Heart is high.
+- One bar per breath, newest on the right: that breath's highest minus lowest heart rate. The label above gives the height of a full bar. A gap means too few clean beats to measure.
+
+Tap **?** at the top of the session screen for a short explanation of each part showing.
 
 Swing and sync appear after four full breaths and follow your breathing about four breaths behind. They start afresh each time you change the rate. Nothing here is saved live; the recording keeps every beat, and the recording's page works the numbers out again afterwards.
 

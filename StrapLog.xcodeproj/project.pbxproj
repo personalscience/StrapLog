@@ -127,6 +127,7 @@
 		883891B8B93D830E7BA091CA /* PacerSetupScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7447CF692ECFE3F1112BC2AC /* PacerSetupScreen.swift */; };
 		887465B9159F5A573043D639 /* PulseWave.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90C29A482F1072D038FF1D6D /* PulseWave.swift */; };
 		89AF1C8E3402D0B794A2EBC7 /* StrapLogWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 438F096A2F94758DA3612652 /* StrapLogWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		8A03771DE3EA2ABC913A6F1A /* SessionHelpSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24E9326560350CEA4F9CE926 /* SessionHelpSheet.swift */; };
 		8A528A576998A517FFA32E07 /* ArmLogWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4A04A7F9F86238D73D2C1C4D /* ArmLogWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		8B0B9BB97EDBE05DC997680C /* AppPhase+ScenePhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4A88FA01FC20EF8D07E1AC3 /* AppPhase+ScenePhase.swift */; };
 		8EBCE1D11692BB36F66AC1F3 /* ChileafKit in Frameworks */ = {isa = PBXBuildFile; productRef = DD5A539E739CD218BCBCBC43 /* ChileafKit */; };
@@ -236,6 +237,7 @@
 		F80920F6AA2EECEA0191AEDF /* PacerToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 387AE23553A1F415AE3946BB /* PacerToggle.swift */; };
 		F9999657D1FEAB36BD02E535 /* MarkFromLiveActivityIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF25977C59EE9E25E43E90DE /* MarkFromLiveActivityIntent.swift */; };
 		FCAC0B5E01CD32838FFAA9B0 /* SessionSummaryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76EEA423294C918C372D524D /* SessionSummaryCard.swift */; };
+		FEA44461055FF0314FBC03AF /* SessionHelpSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24E9326560350CEA4F9CE926 /* SessionHelpSheet.swift */; };
 		FF52755A3997CFD58A0E495C /* MarkerLandedEffect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E763AD266A14049FD9F36AC /* MarkerLandedEffect.swift */; };
 		FFFDA555FB579AEA52E1A1C3 /* LinkStatus+Heart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DE03D2C9831BD11A2CB3177 /* LinkStatus+Heart.swift */; };
 /* End PBXBuildFile section */
@@ -352,6 +354,7 @@
 		1E4495555FC839EC8B8E7474 /* LiveMarkedLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveMarkedLine.swift; sourceTree = "<group>"; };
 		20DB32BEF896CB789E25E2EC /* ArmbandHeartSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArmbandHeartSource.swift; sourceTree = "<group>"; };
 		249DCE5F1CF99A56BD710A03 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		24E9326560350CEA4F9CE926 /* SessionHelpSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionHelpSheet.swift; sourceTree = "<group>"; };
 		25F1EAACA89ABEB9E6740610 /* RecordingTitle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingTitle.swift; sourceTree = "<group>"; };
 		2921990E24264C14F324C4DA /* LiveMetricLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveMetricLabel.swift; sourceTree = "<group>"; };
 		2CF068BB2CF527C52139230F /* StrapLogWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrapLogWidgetsBundle.swift; sourceTree = "<group>"; };
@@ -813,6 +816,7 @@
 				D3B965BDC4B209CECD362370 /* RSARunRow.swift */,
 				F125B622CDD7ECFB209419AD /* RSATraceView.swift */,
 				9A3D129946274C578A7B89AB /* SensorStrip.swift */,
+				24E9326560350CEA4F9CE926 /* SessionHelpSheet.swift */,
 				76EEA423294C918C372D524D /* SessionSummaryCard.swift */,
 				F0D32AF66130E478D5ACF9D7 /* ShareSheet.swift */,
 				9A06136957807D6629598F84 /* TrainingPanel.swift */,
@@ -1492,6 +1496,7 @@
 				98AFECA5E9D8560B52E8F8AE /* RecordingView.swift in Sources */,
 				BFFB47C20EA7A8B13BB10788 /* RootView.swift in Sources */,
 				C3B4D9CA1BA0566708C65A28 /* SensorStrip.swift in Sources */,
+				FEA44461055FF0314FBC03AF /* SessionHelpSheet.swift in Sources */,
 				D3F8314132589AB611C06113 /* SessionSummaryCard.swift in Sources */,
 				A4E06A33A0FC27E3F258B8D8 /* ShareSheet.swift in Sources */,
 				09AEDCF129383F1A0D68E938 /* SpokenTraining.swift in Sources */,
@@ -1595,6 +1600,7 @@
 				D1FA3F76BEFC588F92D12315 /* RecordingView.swift in Sources */,
 				4149814D6016F012B2B88DA1 /* RootView.swift in Sources */,
 				B1BCB9AD28FA0E8417204BCB /* SensorStrip.swift in Sources */,
+				8A03771DE3EA2ABC913A6F1A /* SessionHelpSheet.swift in Sources */,
 				FCAC0B5E01CD32838FFAA9B0 /* SessionSummaryCard.swift in Sources */,
 				091D4C405879FA4559F77909 /* ShareSheet.swift in Sources */,
 				406D00D6B9E5DC3330EA98F4 /* SpokenTraining.swift in Sources */,

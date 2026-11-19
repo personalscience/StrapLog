@@ -23,4 +23,14 @@ public enum RSAJudgement: Sendable, Equatable {
         self = distance <= RSADefaults.peakGreenBand ? .onTarget
             : distance <= RSADefaults.peakAmberBand ? .near : .off
     }
+
+    /// The verdict in words beside the peak line, so the colour is not the only signal.
+    public var word: String {
+        switch self {
+        case .onTarget: "on target"
+        case .near: "close"
+        case .off: "off target"
+        case .noRhythm: "no rhythm yet"
+        }
+    }
 }

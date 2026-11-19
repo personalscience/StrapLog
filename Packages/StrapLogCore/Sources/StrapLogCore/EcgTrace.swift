@@ -20,16 +20,27 @@ public struct EcgTrace: Sendable {
     private var beatsDeviceMs: [Double] = []
     private var offsetMs: Double?
     private var detector = RPeakDetector()
+    /// How often the strap clock moved and the trace started over, kept across those restarts
+    /// so the ECG log (`EcgTally`) can count them.
+    public private(set) var restarts = 0
 
     public init() {}
 
     public var isEmpty: Bool { samples.isEmpty }
 
+    /// The newest sample's phone time, or nil with none.
+    public var newestMs: Double? {
+        guard let offsetMs, let last = samples.last else { return nil }
+        return last.deviceMs + offsetMs
+    }
+
     public mutating func add(_ batch: [EcgSample], receivedAtMs: Int64) {
         guard let last = batch.last else { return }
         let candidate = Double(receivedAtMs) - Self.ms(last.deviceNs)
         if let offset = offsetMs, candidate > offset + Self.clockJumpMs || candidate < offset - Self.clockJumpMs {
+            let restarts = self.restarts + 1
             self = EcgTrace()
+            self.restarts = restarts
         }
         offsetMs = min(offsetMs ?? candidate, candidate)
         for sample in batch {

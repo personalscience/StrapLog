@@ -183,6 +183,24 @@ struct FormatsTests {
         #expect(Formats.rsaPeak(fit, pacer: fourSix) == "HR peaks 2.0 s into the out-breath")
     }
 
+    @Test("RSA on the session screen: peak line with its verdict, the aim per pace and ratio, bar label (straplog-b1i)")
+    func rsaSessionScreen() {
+        let five = BreathingPacer(breathsPerMinute: 5, startedAtMs: 0)
+        // Rik's 2026-11-19 screenshot: 0.9 s before the turn at 5/min 1:1 is 0.425 of the breath, amber.
+        let early = CosinorFit(mean: 60, slope: 0, swing: 11.3, sync: 0.78, peakFraction: 0.425, n: 40)
+        #expect(Formats.rsaPeakLine(early, pacer: five) == "HR peaks 0.9 s before the out-breath · close")
+        #expect(Formats.rsaPeakAim(five) == "Aim: 0.7 s into the out-breath")
+        let six = BreathingPacer(breathsPerMinute: 6, startedAtMs: 0)
+        #expect(Formats.rsaPeakAim(six) == "Aim: 0.6 s into the out-breath")
+        #expect(Formats.rsaPeakAim(BreathingPacer(breathsPerMinute: 6, ratio: .fourSix, startedAtMs: 0))
+                == "Aim: 1.6 s into the out-breath")
+        #expect(Formats.rsaPeakAim(BreathingPacer(breathsPerMinute: 6, ratio: .oneTwo, startedAtMs: 0))
+                == "Aim: 2.3 s into the out-breath")
+        let onTarget = CosinorFit(mean: 60, slope: 0, swing: 10, sync: 0.8, peakFraction: 0.56, n: 40)
+        #expect(Formats.rsaPeakLine(onTarget, pacer: six).hasSuffix(" · on target"))
+        #expect(Formats.rsaBarsCaption(topBpm: 12) == "Swing per breath · full bar 12 bpm")
+    }
+
     @Test("RSA per pacer run: rate and length, results, and the peak")
     func rsaRun() throws {
         // 6/min for 70 s from t=0; HR 60 ± 5 peaking 0.6 into each breath.

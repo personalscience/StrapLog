@@ -14,12 +14,12 @@ struct FollowGauges: View {
         VStack(spacing: 8) {
             HStack(alignment: .top, spacing: 12) {
                 if let breath = display.breathGauge {
-                    tile("Breath", value: breath, caption: "following the pacer", id: "gaugeBreath")
+                    tile("Breath", value: breath, caption: display.breathGaugeCaption, id: "gaugeBreath")
                 }
                 if let heart = display.heartGauge {
-                    tile("Heart", value: heart, caption: "following your breath", id: "rsaSync") {
+                    tile("Heart", value: heart, caption: display.heartGaugeCaption, id: "rsaSync") {
                         Text(swing).font(.callout.monospacedDigit().bold()).accessibilityIdentifier("rsaSwing")
-                        Text("swing").font(.caption2).foregroundStyle(.secondary)
+                        Text(display.swingCaption).font(.caption2).foregroundStyle(.secondary)
                     }
                 }
             }

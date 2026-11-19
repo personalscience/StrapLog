@@ -45,5 +45,17 @@ final class HeartFollowsBreathTests: XCTestCase {
         XCTAssertGreaterThan(sync, 50, "follow_6 sync is high, read \(sync)%")
         XCTAssertTrue(app.descendants(matching: .any)["rsaBars"].exists)
         XCTAssertTrue(app.staticTexts["rsaPeak"].exists)
+
+        // straplog-b1i: the screen states its targets, and `?` explains each part.
+        XCTAssertEqual(app.staticTexts["rsaPeakAim"].label, "Aim: 0.6 s into the out-breath")
+        XCTAssertTrue(app.staticTexts["rsaBarsCaption"].label.hasPrefix("Swing per breath · full bar"))
+        app.buttons["sessionHelp"].tap()
+        XCTAssertTrue(app.staticTexts["Flower"].waitForExistence(timeout: 5), "the help sheet opens on the first part")
+        let help = XCTAttachment(screenshot: app.screenshot())
+        help.name = "session-help"
+        help.lifetime = .keepAlways
+        add(help)
+        app.buttons["sessionHelpDone"].tap()
+        XCTAssertTrue(app.staticTexts["rsaSwing"].waitForExistence(timeout: 5), "Done returns to the session")
     }
 }

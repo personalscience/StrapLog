@@ -1,6 +1,7 @@
 import Foundation
 import GRDB
 import Observation
+import OSLog
 
 /// The app's view model: forwards sensor events to the `RecordingSession` and keeps the
 /// state the screens display. User actions never throw; failures land in `errorMessage`.
@@ -139,6 +140,9 @@ public final class RecorderModel {
     private var strapSeen = false
     /// Whether the app is on screen; the ECG never streams in the background.
     private var inForeground = true
+    /// The live ECG's log line every 30 s, while it streams.
+    @ObservationIgnored private var ecgTally = EcgTally()
+    private static let ecgLog = Logger(subsystem: Bundle.main.bundleIdentifier ?? "StrapLogCore", category: "ecg")
     /// Follows the breath against the running pacer while `breathWanted`.
     private var breathTracker: BreathTracker?
     /// Follows HR against the running pacer while `rsaWanted`.
@@ -689,7 +693,11 @@ public final class RecorderModel {
             break
         case .ecg(let samples):
             // A batch already in flight when the stream was turned off is dropped.
-            if ecgWanted { ecg.add(samples, receivedAtMs: event.atMs) }
+            guard ecgWanted else { break }
+            ecg.add(samples, receivedAtMs: event.atMs)
+            if let line = ecgTally.add(samples, receivedAtMs: event.atMs, trace: ecg) {
+                Self.ecgLog.notice("\(line, privacy: .public)")
+            }
         }
     }
 
@@ -734,7 +742,10 @@ public final class RecorderModel {
     private var ecgWanted: Bool { pacerScreenShown && ecgShown && inForeground }
 
     private func updateECGStreaming() {
-        if !ecgWanted { ecg = EcgTrace() }
+        if !ecgWanted {
+            ecg = EcgTrace()
+            ecgTally = EcgTally()
+        }
         source?.setECGStreaming(ecgWanted)
     }
 

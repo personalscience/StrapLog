@@ -289,10 +289,38 @@ enum Formats {
 
     /// `rsaPeak` for a peak `fraction` of a breath of `periodMs` whose in-breath is `inhaleFraction` of it.
     static func rsaPeak(fraction: Double, inhaleFraction: Double, periodMs: Double) -> String {
+        "HR peaks " + fromTurn(fraction: fraction, inhaleFraction: inhaleFraction, periodMs: periodMs)
+    }
+
+    /// The session screen's peak line: `rsaPeak` with its verdict in words, e.g.
+    /// `HR peaks 0.9 s before the out-breath · close` (straplog-b1i).
+    static func rsaPeakLine(_ fit: CosinorFit, pacer: BreathingPacer) -> String {
+        rsaPeak(fit, pacer: pacer) + " · " + RSAJudgement(fit).word
+    }
+
+    /// Where the peak line's target sits for this pace and ratio, e.g.
+    /// `Aim: 0.7 s into the out-breath` at 5/min 1:1. The target is a fixed share of the breath
+    /// from inhale start (`RSADefaults.peakTargetFraction`), so it moves against the turn with the ratio.
+    static func rsaPeakAim(_ pacer: BreathingPacer) -> String {
+        "Aim: " + fromTurn(fraction: RSADefaults.peakTargetFraction, inhaleFraction: pacer.ratio.inhaleFraction,
+                           periodMs: pacer.periodMs)
+    }
+
+    /// The per-breath bars' label, e.g. `Swing per breath · full bar 12 bpm`.
+    static func rsaBarsCaption(topBpm: Double) -> String {
+        String(format: "Swing per breath · full bar %.0f bpm", topBpm)
+    }
+
+    /// Under the heart-rate trace: what the line and the shading are.
+    static let rsaTraceLegend = "Heart rate, last minute · shaded: pacer breath · lines: teal in, indigo out"
+
+    /// A point `fraction` into a breath against the turn from in to out, e.g.
+    /// `1.0 s into the out-breath` or `0.5 s before the out-breath`.
+    private static func fromTurn(fraction: Double, inhaleFraction: Double, periodMs: Double) -> String {
         var d = fraction - inhaleFraction
         d -= d.rounded()   // to [-0.5, 0.5] of a breath from the turn
         let seconds = String(format: "%.1f s", abs(d) * periodMs / 1000)
-        return d >= 0 ? "HR peaks \(seconds) into the out-breath" : "HR peaks \(seconds) before the out-breath"
+        return d >= 0 ? "\(seconds) into the out-breath" : "\(seconds) before the out-breath"
     }
 
     /// A pacer run on the recording detail screen, e.g. `6.0/min · 3:00`.

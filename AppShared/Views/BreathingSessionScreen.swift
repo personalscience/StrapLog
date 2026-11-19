@@ -4,12 +4,14 @@ import UIKit
 
 /// The breathing session, full screen over everything while `RecorderModel.pacerScreenShown`
 /// (straplog-ffr.2). No scrolling: the flower gives way to the panels below it
-/// (`BreathingSessionDisplay.flower`). Top right, the wind button leaves it with the pacer still
-/// running; top left during a Training run, the step and time left, with Cancel. The screen
-/// stays awake while it is up.
+/// (`BreathingSessionDisplay.flower`), and the ECG strip and RSA trace shrink so the rest fits
+/// inside the safe area. Top right, the wind button leaves it with the pacer still
+/// running, and `?` opens `SessionHelpSheet` on the parts showing; top left during a Training
+/// run, the step and time left, with Cancel. The screen stays awake while it is up.
 struct BreathingSessionScreen: View {
     let model: RecorderModel
     var training: TrainingRunner?
+    @State private var helpShown = false
 
     var body: some View {
         let trainingRuns = training?.isRunning == true
@@ -25,6 +27,11 @@ struct BreathingSessionScreen: View {
                         .accessibilityIdentifier("sessionSettings")
                 }
                 Spacer()
+                Button("What am I looking at?", systemImage: "questionmark") { helpShown = true }
+                    .labelStyle(.iconOnly)
+                    .symbolVariant(.circle)
+                    .font(.title2)
+                    .accessibilityIdentifier("sessionHelp")
                 Button("Leave session", systemImage: "wind") { model.leavePacerSession() }
                     .labelStyle(.iconOnly)
                     .symbolVariant(.circle.fill)
@@ -51,7 +58,7 @@ struct BreathingSessionScreen: View {
             if display.showsECG {
                 if let waiting = display.ecgWaiting {
                     Text(waiting).font(.footnote).foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, minHeight: 110)
+                        .frame(maxWidth: .infinity, minHeight: 60, maxHeight: 110)
                         .accessibilityIdentifier("ecgWaiting")
                 } else {
                     EcgStripView(trace: model.ecg, pacer: display.pacer)
@@ -79,6 +86,7 @@ struct BreathingSessionScreen: View {
             .minimumScaleFactor(0.8)
         }
         .padding()
+        .sheet(isPresented: $helpShown) { SessionHelpSheet(entries: display.help) }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
