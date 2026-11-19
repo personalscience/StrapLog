@@ -18,14 +18,19 @@ struct LiveStatusTests {
         await model.consume(FakeHeartSource(clock: clock, script: script))
     }
 
-    @Test("idle shows nil; start shows the recording; stop ends it")
+    @Test("nil before a strap links; idle HR between recordings; start shows the recording; stop goes idle")
     func lifecycle() async {
         await model.launch()
         #expect(display.shown.count == 1)
         #expect(display.shown.last! == nil)
 
         await play([.emit(.connected(deviceId: "H10-1", firmware: nil)), .emit(.battery(percent: 82)), hr([1024], bpm: 58)])
-        #expect(display.shown.count == 1, "nothing to show while idle")
+        let idle = try? #require(display.shown.last ?? nil)
+        #expect(idle?.isRecording == false)
+        #expect(idle?.heartRate == 58)
+        #expect(idle?.linked == true)
+        #expect(idle?.markers == [])
+        #expect(idle?.mayStartActivity == true)
 
         await model.start(.sleep, name: "night")
         let started = try? #require(display.shown.last ?? nil)
@@ -38,7 +43,45 @@ struct LiveStatusTests {
         #expect(started?.linkText == "Strap · 82 %")
 
         await model.stop()
+        #expect(display.shown.last??.isRecording == false)
+        #expect(display.shown.last??.heartRate == 58)
+    }
+
+    @Test("an idle strap that drops stays shown, unlinked, and may not start an activity; forgetting it ends it")
+    func idleDrop() async {
+        await model.launch()
+        await play([.emit(.connected(deviceId: "H10-1", firmware: nil)), hr([1024], bpm: 58),
+                    .emit(.disconnected(reason: nil))])
+        let dropped = try? #require(display.shown.last ?? nil)
+        #expect(dropped?.isRecording == false)
+        #expect(dropped?.linked == false)
+        #expect(dropped?.heartRate == nil)
+        #expect(dropped?.mayStartActivity == false)
+
+        model.forgetStrap()
         #expect(display.shown.last! == nil)
+    }
+
+    @Test("an unchanged status goes out again after 30 s, so a steady HR does not read as stale")
+    func refresh() async {
+        await model.launch()
+        await play([.emit(.connected(deviceId: "H10-1", firmware: nil)), hr([1000], bpm: 60)])
+        let before = display.shown.count
+        await play([.wait(ms: 15_000), hr([1000], bpm: 60)])
+        #expect(display.shown.count == before)
+        await play([.wait(ms: 16_000), hr([1000], bpm: 60)])
+        #expect(display.shown.count == before + 1)
+    }
+
+    @Test("RecordingOnlyDisplay passes recordings, turns idle into one nil")
+    func recordingOnly() {
+        let inner = RecordingDisplay()
+        let filter = RecordingOnlyDisplay(inner)
+        let idle = LiveStatus.idle(heartRate: 60, contact: true, linked: true, battery: 80, strapId: "H10-1")
+        let recording = LiveStatus(name: "n", activity: "other", startedAtMs: 5, heartRate: 60, contact: true,
+                                   linked: true, alpha1: nil, rmssd: nil, battery: 80, markers: [], markerCount: 0)
+        for status in [idle, idle, recording, recording, idle, nil] { filter.show(status) }
+        #expect(inner.shown == [nil, recording, recording, nil])
     }
 
     @Test("HR updates are throttled; a disconnect and a marker go out at once")

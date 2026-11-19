@@ -97,10 +97,14 @@ public final class RecorderModel {
 
     public var isRecording: Bool { activeRecording != nil }
 
-    /// What the Live Activity shows, or nil when idle.
+    /// What the Live Activity shows: the recording, or between recordings the strap's HR
+    /// (`LiveStatus.idle`) once a strap has linked; nil before that.
     public var liveStatus: LiveStatus? {
-        guard let rec = activeRecording else { return nil }
         let strapId: String? = if case .connected(let deviceId) = link { deviceId } else { nil }
+        guard let rec = activeRecording else {
+            guard strapSeen else { return nil }
+            return .idle(heartRate: heartRate, contact: contact, linked: strapId != nil, battery: battery, strapId: strapId)
+        }
         return LiveStatus(name: rec.name, activity: rec.activity, startedAtMs: rec.startedAtMs, heartRate: heartRate,
                           contact: contact, linked: strapId != nil, alpha1: live.latest?.alpha1, rmssd: live.latest?.rmssd,
                           battery: battery, markers: activePreset.markers, markerCount: markerCount,
@@ -131,6 +135,8 @@ public final class RecorderModel {
     private var source: (any HeartSource)?
     /// Plays the pacer's turns while it runs, or nil with nothing to play them on.
     private let pacerClock: PacerClock?
+    /// Whether a strap has linked since launch (or since `forgetStrap`): the idle status exists.
+    private var strapSeen = false
     /// Whether the app is on screen; the ECG never streams in the background.
     private var inForeground = true
     /// Follows the breath against the running pacer while `breathWanted`.
@@ -254,12 +260,14 @@ public final class RecorderModel {
         guard !isRecording else { return }
         source?.forgetDevice()
         link = .searching
+        strapSeen = false
         heartRate = nil
         contact = nil
         temperature = nil
         battery = nil
         firmware = nil
         serialNumber = nil
+        publishStatus()
     }
 
     /// The active recording's plan, nil unless it is overnight.
@@ -648,6 +656,7 @@ public final class RecorderModel {
             for beat in beats { live.add(tEndMs: beat.tEndMs, rrMs: beat.rrMs) }
         case .connected(let deviceId, let firmware):
             link = .connected(deviceId: deviceId)
+            strapSeen = true
             if let firmware { self.firmware = firmware }
         case .disconnected:
             link = .disconnected

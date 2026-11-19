@@ -39,8 +39,9 @@ struct AppDependencies {
         let info = Bundle.main.infoDictionary ?? [:]
         let appVersion = "\(info["CFBundleShortVersionString"] as? String ?? "?") (\(info["CFBundleVersion"] as? String ?? "?"))"
         // UI tests run with a fresh database; the notification prompt would cover their taps.
-        let displays: [any LiveStatusDisplay] = options.freshDatabase
-            ? [LiveActivityDisplay(), watch] : [LiveActivityDisplay(), watch, LinkAlertNotifier()]
+        // The Live Activity also shows idle HR; the Watch and the alert see recordings only.
+        let recordings = RecordingOnlyDisplay(LiveStatusFanOut(options.freshDatabase ? [watch] : [watch, LinkAlertNotifier()]))
+        let displays: [any LiveStatusDisplay] = [LiveActivityDisplay(), recordings]
         openModel = { [defaults, training] in
             // One rig for the chimes and the training voice, so a run keeps one engine alive.
             let rig = AudioRig()

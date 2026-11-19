@@ -11,9 +11,14 @@ import UserNotifications
 final class LinkAlertNotifier: LiveStatusDisplay {
     private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.personalscience", category: "LinkAlert")
     private let center = UNUserNotificationCenter.current()
-    private var alarm = LinkAlarm()
+    private var alarm: LinkAlarm
     private var asked = false
     private static let identifier = "link-alert"
+
+    /// `ignoring`: problems this app never alerts on.
+    init(ignoring ignored: Set<LinkProblem> = []) {
+        alarm = LinkAlarm(ignoring: ignored)
+    }
 
     func show(_ status: LiveStatus?) {
         if status != nil { askOnce() }

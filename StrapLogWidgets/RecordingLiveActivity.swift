@@ -15,22 +15,30 @@ struct RecordingLiveActivity: Widget {
                     LiveMetricLabel(value: status.heartRateText, caption: "bpm")
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    LiveMetricLabel(value: status.alpha1Text, caption: "α1", color: status.alpha1Band?.color)
+                    if status.isRecording {
+                        LiveMetricLabel(value: status.alpha1Text, caption: "α1", color: status.alpha1Band?.color)
+                    }
                 }
                 DynamicIslandExpandedRegion(.center) {
                     Text(status.name).font(.caption).lineLimit(1)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(spacing: 4) {
-                        LiveControls(status: status)
-                        LiveMarkedLine(status: status)
+                    if status.isRecording {
+                        VStack(spacing: 4) {
+                            LiveControls(status: status)
+                            LiveMarkedLine(status: status)
+                        }
+                    } else {
+                        Text(status.linkText).font(.caption).foregroundStyle(.secondary)
                     }
                 }
             } compactLeading: {
                 Label(status.heartRateText, systemImage: "heart.fill")
                     .foregroundStyle(status.linked ? .red : .secondary)
             } compactTrailing: {
-                Text(status.alpha1Text).foregroundStyle(status.alpha1Band?.color ?? .secondary)
+                if status.isRecording {
+                    Text(status.alpha1Text).foregroundStyle(status.alpha1Band?.color ?? .secondary)
+                }
             } minimal: {
                 Text(status.heartRateText).foregroundStyle(status.linked ? .red : .secondary)
             }

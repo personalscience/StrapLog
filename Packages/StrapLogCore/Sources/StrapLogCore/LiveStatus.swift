@@ -1,8 +1,9 @@
 import Foundation
 
-/// What the Live Activity (Lock Screen, Dynamic Island, StandBy, Watch Smart Stack) shows
-/// about the open recording. Built in one place, `RecorderModel.liveStatus`; the app sends it
-/// as the activity's `ContentState`, so it stays small and `Codable`.
+/// What the Live Activity (Lock Screen, Dynamic Island, StandBy, Watch Smart Stack, Mac menu
+/// bar) shows about the open recording, or about the strap while idle (`isRecording` false:
+/// HR and link only). Built in one place, `RecorderModel.liveStatus`; the app sends it as the
+/// activity's `ContentState`, so it stays small and `Codable`.
 public struct LiveStatus: Sendable, Codable, Hashable {
     public let name: String
     /// `ActivityPreset.id`.
@@ -28,15 +29,32 @@ public struct LiveStatus: Sendable, Codable, Hashable {
     /// The connected strap's Polar device id, so the Watch can pick its HR broadcasts
     /// (`StrapBroadcast`) out of the air when the phone is gone; nil while unlinked.
     public let strapId: String?
+    /// False for the idle status: no recording, so no name, timer, metrics or markers.
+    public let isRecording: Bool
 
     /// After this long without an update the activity is marked stale, so a dead app or link
     /// shows as a warning instead of an old HR that looks live.
     public static let staleAfterMs: Int64 = 60_000
 
+    /// How long an idle activity outlives its strap's link, so a brief drop does not end it:
+    /// iOS starts an activity only from the foreground, so a reconnect could not bring it back.
+    public static let idleUnlinkedGraceMs: Int64 = 300_000
+
+    /// Whether this status may start a new activity; an idle one without a strap only updates
+    /// (and, after `idleUnlinkedGraceMs`, ends) the one already there.
+    public var mayStartActivity: Bool { isRecording || linked }
+
+    /// The status between recordings: the strap's HR and link, nothing else.
+    public static func idle(heartRate: Int?, contact: Bool?, linked: Bool, battery: Int?, strapId: String?) -> LiveStatus {
+        LiveStatus(name: "Not recording", activity: ActivityPreset.other.id, startedAtMs: 0, heartRate: heartRate,
+                   contact: contact, linked: linked, alpha1: nil, rmssd: nil, battery: battery, markers: [],
+                   markerCount: 0, strapId: strapId, isRecording: false)
+    }
+
     public init(name: String, activity: String, startedAtMs: Int64, heartRate: Int?, contact: Bool?,
                 linked: Bool, alpha1: Double?, rmssd: Double?, battery: Int?, markers: [String], markerCount: Int,
                 lastMarkerLabel: String? = nil, lastMarkerText: String? = nil, lastMarkerAtMs: Int64? = nil,
-                beatGap: Bool = false, strapId: String? = nil) {
+                beatGap: Bool = false, strapId: String? = nil, isRecording: Bool = true) {
         self.name = name
         self.activity = activity
         self.startedAtMs = startedAtMs
@@ -53,6 +71,7 @@ public struct LiveStatus: Sendable, Codable, Hashable {
         self.lastMarkerAtMs = lastMarkerAtMs
         self.beatGap = beatGap
         self.strapId = strapId
+        self.isRecording = isRecording
     }
 
     public var alpha1Band: Alpha1Band? { alpha1.map(Alpha1Band.init(alpha1:)) }

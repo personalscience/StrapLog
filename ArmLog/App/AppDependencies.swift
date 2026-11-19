@@ -30,8 +30,10 @@ struct AppDependencies {
         let info = Bundle.main.infoDictionary ?? [:]
         let appVersion = "\(info["CFBundleShortVersionString"] as? String ?? "?") (\(info["CFBundleVersion"] as? String ?? "?"))"
         // UI tests run with a fresh database; the notification prompt would cover their taps.
+        // No beat-gap alerts: the armband's gaps are too frequent to be worth a buzz.
         let displays: [any LiveStatusDisplay] = options.freshDatabase
-            ? [LiveActivityDisplay()] : [LiveActivityDisplay(), LinkAlertNotifier()]
+            ? [LiveActivityDisplay()]
+            : [LiveActivityDisplay(), RecordingOnlyDisplay(LinkAlertNotifier(ignoring: [.beatGap]))]
         openModel = { [defaults, training] in
             // One rig for the chimes and the training voice, so a run keeps one engine alive.
             let rig = AudioRig()

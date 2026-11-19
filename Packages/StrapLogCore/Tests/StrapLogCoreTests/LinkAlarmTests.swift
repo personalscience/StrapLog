@@ -36,6 +36,14 @@ struct LinkAlarmTests {
                 == [nil, .contactLost, nil, nil, nil, nil, .beatGap])
     }
 
+    @Test("an ignored beat gap never buzzes, and a disconnect after it still does")
+    func ignoredBeatGap() {
+        var alarm = LinkAlarm(ignoring: [.beatGap])
+        let verdicts = [status(), status(beatGap: true), status(linked: false), status(), status(contact: false)]
+            .map { alarm.update($0) }
+        #expect(verdicts == [nil, nil, .disconnected, nil, .contactLost])
+    }
+
     @Test("the first status seen, a new recording, and idle never buzz")
     func quietStarts() {
         #expect(alarms([(status(linked: false), false), (status(), false), (nil, false),

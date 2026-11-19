@@ -10,24 +10,18 @@ struct StandByStatusView: View {
 
     var body: some View {
         VStack(spacing: 2) {
-            HStack {
-                Label(status.name, systemImage: ActivityPreset.named(status.activity).systemImage)
-                    .lineLimit(1)
-                Spacer()
-                Text(timerInterval: status.startedAt...Date.distantFuture, countsDown: false)
-                    .monospacedDigit()
-                    .multilineTextAlignment(.trailing)
-                    .frame(maxWidth: 90, alignment: .trailing)
-            }
+            LiveHeader(status: status)
             .font(.footnote)
             .foregroundStyle(.secondary)
             HStack(alignment: .firstTextBaseline) {
                 LiveMetricLabel(value: status.heartRateText, caption: "bpm",
                                 color: isStale ? .secondary : nil, size: 56)
                 Spacer(minLength: 8)
-                LiveMetricLabel(value: status.alpha1Text, caption: "DFA α1", color: status.alpha1Band?.color, size: 56)
-                Spacer(minLength: 8)
-                LiveMetricLabel(value: status.rmssdText, caption: "RMSSD", size: 34)
+                if status.isRecording {
+                    LiveMetricLabel(value: status.alpha1Text, caption: "DFA α1", color: status.alpha1Band?.color, size: 56)
+                    Spacer(minLength: 8)
+                    LiveMetricLabel(value: status.rmssdText, caption: "RMSSD", size: 34)
+                }
             }
             Text(status.footer(isStale: isStale))
                 .font(.caption)

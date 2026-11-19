@@ -67,6 +67,7 @@
 		463379091EC69350292CF73D /* LiveRecordingAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C34ED074CC30BA085EEE046 /* LiveRecordingAttributes.swift */; };
 		4760D29377E5A18EF34EDD2B /* StrapScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF077986A9081AE0F646C2F1 /* StrapScanner.swift */; };
 		488E950BB6061D01D1A5E1EF /* AppStoreScreenshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF63ACCB50233AABE1EE62B0 /* AppStoreScreenshots.swift */; };
+		4EEB57FF2911A43904693583 /* LiveHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3550D39779625ED536FDBE0C /* LiveHeader.swift */; };
 		518BE349F18B22124310932E /* StopFromLiveActivityIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99AEBC2FB8B847F474BBA46A /* StopFromLiveActivityIntent.swift */; };
 		55B22B900FB1F84127A44341 /* LiveMetricLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2921990E24264C14F324C4DA /* LiveMetricLabel.swift */; };
 		562A4D35D75CBE215D160733 /* StopRecordingIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C9C73CC0AFE53997BB3E887 /* StopRecordingIntent.swift */; };
@@ -113,6 +114,7 @@
 		817B306A4E190971D4670486 /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD67D8720A0ED9CF8BB578B7 /* AppDependencies.swift */; };
 		81B3CDDCF3B4215F39DE8B31 /* MarkFromLiveActivityIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF25977C59EE9E25E43E90DE /* MarkFromLiveActivityIntent.swift */; };
 		821D5FBC12A6C061B48D6F2D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7B10FF783C74BC3306EFBEE8 /* PrivacyInfo.xcprivacy */; };
+		83515B1CDB9871F1F590388D /* LiveHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3550D39779625ED536FDBE0C /* LiveHeader.swift */; };
 		83C844AA8585673A8AAA59BE /* WristHaptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 772CF86972B76494B36BE609 /* WristHaptics.swift */; };
 		840C5EDA1D821D09DFB6AA01 /* MarkerLandedEffect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E763AD266A14049FD9F36AC /* MarkerLandedEffect.swift */; };
 		850AFDED02E906F4ECB5F565 /* HeroNumber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47BC0BB9F1D554004CD21BB0 /* HeroNumber.swift */; };
@@ -358,6 +360,7 @@
 		2F3F8873AB0D1C728DEE27A1 /* PolarHeartSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PolarHeartSource.swift; sourceTree = "<group>"; };
 		30C2069D2EA0F12DCCEE55C5 /* StrapLogWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StrapLogWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		31F2A712470E51A946333280 /* GuideChapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideChapter.swift; sourceTree = "<group>"; };
+		3550D39779625ED536FDBE0C /* LiveHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveHeader.swift; sourceTree = "<group>"; };
 		387AE23553A1F415AE3946BB /* PacerToggle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PacerToggle.swift; sourceTree = "<group>"; };
 		3A4C4A3D51AD6B6694C73012 /* FinderResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderResultView.swift; sourceTree = "<group>"; };
 		3B454C5A912AFCDA3EC79691 /* GuideBook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideBook.swift; sourceTree = "<group>"; };
@@ -939,6 +942,7 @@
 			children = (
 				BD9A566C1CDC7F48C265C5A6 /* Info.plist */,
 				C71B999AA2EA9301B216B524 /* LiveControls.swift */,
+				3550D39779625ED536FDBE0C /* LiveHeader.swift */,
 				2921990E24264C14F324C4DA /* LiveMetricLabel.swift */,
 				FB838F79AB96531AB2A91409 /* LiveStatusView.swift */,
 				7B10FF783C74BC3306EFBEE8 /* PrivacyInfo.xcprivacy */,
@@ -1509,6 +1513,7 @@
 			files = (
 				F3DDBB530E540BB4D4E5F8A7 /* Alpha1Band+Color.swift in Sources */,
 				5A3AF93F526E373B1A58CBAF /* LiveControls.swift in Sources */,
+				4EEB57FF2911A43904693583 /* LiveHeader.swift in Sources */,
 				DA83729DE0CFFCA4D5397DA1 /* LiveMarkedLine.swift in Sources */,
 				328EB9A3D4990CDBE3C88552 /* LiveMetricLabel.swift in Sources */,
 				463379091EC69350292CF73D /* LiveRecordingAttributes.swift in Sources */,
@@ -1606,6 +1611,7 @@
 			files = (
 				E17C73D29E8536D0E525CDD9 /* Alpha1Band+Color.swift in Sources */,
 				E5395F6E732BA51C1B7C7D69 /* LiveControls.swift in Sources */,
+				83515B1CDB9871F1F590388D /* LiveHeader.swift in Sources */,
 				EBDC5BB449B7ADD183C277C1 /* LiveMarkedLine.swift in Sources */,
 				55B22B900FB1F84127A44341 /* LiveMetricLabel.swift in Sources */,
 				7EE381DDBD4E2FE0A5283C57 /* LiveRecordingAttributes.swift in Sources */,
