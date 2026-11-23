@@ -27,6 +27,7 @@ struct FollowGauges: View {
                 Text(verdict.text)
                     .font(.footnote)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)   // whole sentence; the strips yield instead
                     .accessibilityIdentifier("followVerdict")
             }
         }

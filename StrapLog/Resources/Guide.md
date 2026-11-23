@@ -293,6 +293,18 @@ Each file is a standard **SQLite** database holding one recording, so any SQLite
 
 All times are stored in UTC (milliseconds since 1970), with your time-zone offset saved for each recording. A beat's time is an estimate, because the strap does not time-stamp beats: StrapLog infers it from when the phone received each beat.
 
+### Apple Health
+
+Turn on **Save to Apple Health** on Home and allow StrapLog to write when iOS asks. From then on, each recording you keep is also saved to Apple Health when it stops:
+
+- **Heart Rate**: the strap's reading, about once a second.
+- **Heart Rate Variability**: SDNN of the clean beats in each 5 minutes of the recording. A recording shorter than a minute gets none, and neither does a stretch where most beats were lost.
+- **Beat-to-beat measurements**: every clean heartbeat, with artifacts left out and marked as gaps.
+
+It is off until you turn it on. StrapLog only writes to Apple Health and never reads from it. A recording you delete in StrapLog is removed from Apple Health too. Recordings made before you turned it on are not added.
+
+Apple Health reports HRV as SDNN, not RMSSD, and mixes StrapLog's values with your Apple Watch's on one chart. SDNN during exercise is far lower than at rest, so expect workout recordings to pull that chart down.
+
 ### Reinstalling
 
 Your recordings live in two places: the app's own database, and the files above. If you delete and reinstall StrapLog, it reads the files back in when it opens, and your recordings reappear on Home. Files that iCloud has moved off the phone come back a little later, once they have downloaded.

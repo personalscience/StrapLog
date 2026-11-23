@@ -91,6 +91,11 @@ public final class RecorderModel {
     /// the share sheet while it is set and calls `shareHandled()` when that closes.
     public private(set) var shareRequest: URL?
     public private(set) var errorMessage: String?
+    /// Whether finished recordings are written to Apple Health (`setHealth`), remembered in
+    /// `HealthPreferences.enabledKey`. Always false in an app without a `HealthSink`.
+    public private(set) var healthOn: Bool
+    /// Whether this app can write to Apple Health at all.
+    public var healthAvailable: Bool { health != nil }
     /// The user's marker bars, one per activity.
     public private(set) var markerPresets: MarkerPresets
     /// Free-text marker notes offered as suggestions, most recent first.
@@ -129,6 +134,7 @@ public final class RecorderModel {
     private let snapshotEveryMs: Int64
     private let clock: any WallClock
     private let display: (any LiveStatusDisplay)?
+    private let health: (any HealthSink)?
     private var throttle: LiveStatusThrottle
     /// Where `markerPresets` is saved.
     private let defaults: UserDefaults
@@ -160,10 +166,12 @@ public final class RecorderModel {
                 snapshotEveryMs: Int64 = RecorderModel.defaultSnapshotEveryMs, appVersion: String = "dev",
                 defaults: UserDefaults = .standard, display: (any LiveStatusDisplay)? = nil,
                 throttle: LiveStatusThrottle = LiveStatusThrottle(), cues: (any PacerCueSink)? = nil,
-                sleeper: any PacerSleeper = TaskSleeper()) {
+                sleeper: any PacerSleeper = TaskSleeper(), health: (any HealthSink)? = nil) {
         self.database = database
         self.clock = clock
         self.display = display
+        self.health = health
+        self.healthOn = health != nil && defaults.bool(forKey: HealthPreferences.enabledKey)
         self.throttle = throttle
         self.exports = exports
         self.snapshotEveryMs = snapshotEveryMs
@@ -217,7 +225,10 @@ public final class RecorderModel {
             await perform {
                 if let resting = try await session.beginRestingIfDue() { markers.append(resting) }
             }
-            if let reason = await session.autoStopDue() { await finish(because: reason) }
+            if let reason = await session.autoStopDue() {
+                await finish(because: reason)
+                await sendToHealth(lastFinished)
+            }
             publishStatus()
         }
     }
@@ -239,15 +250,17 @@ public final class RecorderModel {
     }
 
     /// Stops the recording and exports it; `.share` then asks for the share sheet, and
-    /// `.discard` deletes it again (rows and export), leaving no `lastFinished`.
+    /// `.discard` deletes it again (rows and export), leaving no `lastFinished`. A kept
+    /// recording also goes to Apple Health if `healthOn`.
     public func stop(_ choice: StopChoice = .save) async {
         await finish(because: nil)
         guard let finished = lastFinished else { return }
         switch choice {
         case .save:
-            break
+            await sendToHealth(finished)
         case .share:
             shareRequest = lastSnapshot
+            await sendToHealth(finished)
         case .discard:
             lastFinished = nil
             await delete(id: finished.id)
@@ -403,6 +416,20 @@ public final class RecorderModel {
     }
 
     /// Turns the pacer screen's measured breath on or off, and remembers it.
+    /// Turning the Apple Health export on asks for write access first; it stays off if that
+    /// fails. Call in the foreground.
+    public func setHealth(_ on: Bool) async {
+        guard let health else { return }
+        if on {
+            do { try await health.authorize() } catch {
+                errorMessage = Self.healthMessage(error)
+                return
+            }
+        }
+        healthOn = on
+        defaults.set(on, forKey: HealthPreferences.enabledKey)
+    }
+
     public func setBreath(_ on: Bool) {
         breathOn = on
         defaults.set(on, forKey: PacerSettings.breathKey)
@@ -515,6 +542,7 @@ public final class RecorderModel {
             try refreshRecordings()
             try refreshRecentNotes()
             try await reloadFinder()
+            await removeFromHealth(rec)
         }
     }
 
@@ -634,6 +662,31 @@ public final class RecorderModel {
             if let id = rec.id { lastFinished = try await database.writer.read { db in try RecordingDetail.load(id, db: db) } }
         }
         publishStatus()
+    }
+
+    /// Writes a recording that was just kept to Apple Health, if the export is on. A failure
+    /// is reported and nothing more: the recording and its snapshot are already safe.
+    private func sendToHealth(_ finished: RecordingDetail?) async {
+        guard healthOn, let health, let id = finished?.recording.id else { return }
+        do {
+            guard let export = try await database.writer.read({ db in try HealthExport.load(id, db: db) }) else { return }
+            try await health.save(export)
+        } catch {
+            errorMessage = Self.healthMessage(error)
+        }
+    }
+
+    /// Removes a deleted recording's samples from Apple Health. Tried even with the export off,
+    /// for a recording saved while it was on; then a failure (no access) is not worth reporting.
+    private func removeFromHealth(_ recording: Recording) async {
+        guard let health else { return }
+        do { try await health.remove(key: HealthExport.key(for: recording)) } catch {
+            if healthOn { errorMessage = Self.healthMessage(error) }
+        }
+    }
+
+    private static func healthMessage(_ error: any Error) -> String {
+        "Apple Health: \(error.localizedDescription)"
     }
 
     /// `reexport` into the current folder, `lastSnapshot` pointing at it, other folders reindexed.

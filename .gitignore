@@ -30,3 +30,6 @@ __pycache__/
 *.sqlite-wal
 *.sqlite-shm
 tools/BreathReplay/Package.resolved
+
+# overnight sensor comparison working data (personal health data)
+tools/overnight_compare/work/

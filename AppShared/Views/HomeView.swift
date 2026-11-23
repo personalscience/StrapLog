@@ -39,6 +39,10 @@ struct HomeView: View {
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
                     .accessibilityIdentifier("sessionName")
+                if model.healthAvailable {
+                    Toggle("Save to Apple Health", isOn: saveToHealth)
+                        .accessibilityIdentifier("saveToHealth")
+                }
                 Button {
                     let plan = StartPreferences.plan(stopAtWake: stopAtWake, wakeAt: wakeAt)
                     Task { await model.start(ActivityPreset.named(activity), name: name, plan: plan) }
@@ -87,6 +91,10 @@ struct HomeView: View {
         } message: { _ in
             Text("Removes its beats from this iPhone and its export from iCloud Drive. This cannot be undone.")
         }
+    }
+
+    private var saveToHealth: Binding<Bool> {
+        Binding(get: { model.healthOn }, set: { on in Task { await model.setHealth(on) } })
     }
 
     private var wakeTime: Binding<Date> {

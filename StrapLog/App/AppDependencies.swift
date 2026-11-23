@@ -47,7 +47,8 @@ struct AppDependencies {
             let rig = AudioRig()
             let sounds = PacerSounds(rig: rig)
             let model = RecorderModel(database: try .live(at: dbURL), exports: exports, appVersion: appVersion,
-                                      defaults: defaults, display: LiveStatusFanOut(displays), cues: sounds)
+                                      defaults: defaults, display: LiveStatusFanOut(displays), cues: sounds,
+                                      health: HealthKitSink())
             training.runner = TrainingRunner(model: model, voice: SpokenTraining(rig: rig, sounds: sounds),
                                              device: AppBrand.current.device, scripts: [.resonance])
             return model

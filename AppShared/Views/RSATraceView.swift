@@ -56,7 +56,7 @@ struct RSATraceView: View {
                         at: CGPoint(x: 4, y: size.height - 2), anchor: .bottomLeading)
             }
         }
-        .frame(minHeight: 72, idealHeight: 140, maxHeight: 140)
+        .frame(minHeight: 52, idealHeight: 140, maxHeight: 140)
         .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
         .accessibilityLabel("Heart rate over the last minute, against the pacer's breath")
         .accessibilityIdentifier("rsaTrace")

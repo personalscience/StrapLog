@@ -67,6 +67,7 @@ APPLE WATCH
 
 YOUR DATA, YOUR FILES
 • Each recording is a single SQLite file in iCloud Drive or On My iPhone. Open it in Python, R or any SQLite tool.
+• Optional: save each recording's heart rate, beat-to-beat intervals and HRV (SDNN) to Apple Health. Off until you turn it on; StrapLog never reads from Health.
 • No account, no server, no analytics. Nothing leaves your devices unless you share it.
 
 ANALYZE IT
@@ -110,6 +111,8 @@ First release. Submitted for review 2026-10-18.
 
 **Data Not Collected.** StrapLog has no server, account, analytics or third-party SDK that transmits data. Recordings stay on the device and in the user's own iCloud Drive; Apple does not count user-controlled iCloud storage as collection. The Polar BLE SDK talks only to the strap over Bluetooth.
 
+**Apple Health (from the build with bead `straplog-zb0.1`):** the label stays Data Not Collected. Save to Apple Health writes to the on-device Health store and nothing is transmitted to us; the app requests no read access. In App Store Connect the HealthKit capability must be on for the App ID (automatic signing adds it), and the description and privacy page must mention Health, which they now do.
+
 ## App Review
 
 **Sign-in required:** No.
@@ -125,6 +128,8 @@ First release. Submitted for review 2026-10-18.
 > Background mode audio: the optional breathing pacer plays short tones at each turn of the breath so it can be followed with the phone locked. The tones are real audible content and the user's only cue when the screen is off. The Sound toggle is off by default; the audio session is active only while the pacer runs with Sound on, mixes with other audio, and is deactivated when the pacer stops or Sound is turned off.
 >
 > Time-sensitive notifications: during a daytime recording, if the strap disconnects, loses skin contact or sends no beats for 10 seconds, one link alert tells the user to check the strap. Sleep recordings never send these alerts.
+>
+> HealthKit: the optional "Save to Apple Health" toggle on Home (off by default) writes each finished recording's heart rate, heartbeat series and SDNN, all measured by the user's own chest strap, to Apple Health. The app is write-only: it requests no read access and never reads Health data, so no Health data is stored in iCloud or sent anywhere. The iCloud Drive folder holds only the recording files the app itself creates from the strap, as a user-visible export the user can turn off by turning off iCloud Drive.
 >
 > The app is not a medical device and makes no diagnostic claims. All data stays on the device or in the user's iCloud Drive; there is no server or account.
 

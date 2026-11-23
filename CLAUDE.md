@@ -40,6 +40,7 @@ tools/publish_site.sh                               # build docs page (Guide.md 
 ## Rules that the tree does not tell you
 
 - Only `StrapLog/Polar/` may `import PolarBleSdk`; everything else talks to `HeartSource`. Keeps the SDK swappable for a raw CoreBluetooth client. Likewise only `ArmLog/Armband/` imports CoreBluetooth for the armband.
+- Only `StrapLog/Health/` may `import HealthKit`; Core talks to `HealthSink` and builds the `HealthExport`. The app is write-only toward Apple Health (no read types, no `NSHealthShareUsageDescription`): reading would put Health data next to the iCloud Drive export, which App Review guideline 5.1.3 forbids. Samples are found again by `HealthExport.key` (the recording's start), never by name.
 - ArmLog is read-only toward the armband: never write to it. Its command characteristic `aae28f02` takes shutdown and factory reset (Chileaf SDK). `ChileafKit`'s `ReadOnlyTests` fails on any `writeValue(` in `ArmbandHeartSource.swift`.
 - Packages stay macOS-buildable (no UIKit, no SDK) so all logic is testable with `swift test` and no Bluetooth.
 - Packages are Swift 6 language mode; the app target is Swift 5 mode with complete strict-concurrency checking, because the SDK's tuple typealiases are not `Sendable`.

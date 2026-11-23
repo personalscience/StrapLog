@@ -39,7 +39,7 @@ struct EcgStripView: View {
                 }
             }
         }
-        .frame(minHeight: 60, idealHeight: 110, maxHeight: 110)
+        .frame(minHeight: 40, idealHeight: 110, maxHeight: 110)
         .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
         .accessibilityLabel("Live ECG")
         .accessibilityIdentifier("ecgStrip")

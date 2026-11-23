@@ -58,14 +58,17 @@ struct BreathingSessionScreen: View {
             if display.showsECG {
                 if let waiting = display.ecgWaiting {
                     Text(waiting).font(.footnote).foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, minHeight: 60, maxHeight: 110)
+                        .frame(maxWidth: .infinity, minHeight: 40, maxHeight: 110)
                         .accessibilityIdentifier("ecgWaiting")
                 } else {
                     EcgStripView(trace: model.ecg, pacer: display.pacer)
                 }
             }
             if display.showsRSA, let pacer = display.pacer {
+                // Sized before the ECG strip, so the strip yields down to its minimum instead of
+                // taking an equal share and pushing the column past the safe area (straplog-uoc).
                 RSAPanel(reading: model.rsa, pacer: pacer, connected: model.link.isConnected)
+                    .layoutPriority(1)
             }
             Spacer(minLength: 0)
             HStack {

@@ -19,6 +19,13 @@ final class HeartFollowsBreathTests: XCTestCase {
         XCTAssertTrue(app.scroll(to: rsa), "the H10 replay offers Heart follows breath")
         if rsa.value as? String != "1" { rsa.switches.firstMatch.tap() }
         XCTAssertEqual(rsa.value as? String, "1")
+        // straplog-uoc: every panel on at once, so the session screen is at its tallest.
+        for id in ["pacerECG", "pacerBreath"] {
+            let toggle = app.switches[id]
+            XCTAssertTrue(app.scroll(to: toggle), "the H10 replay offers \(id)")
+            if toggle.value as? String != "1" { toggle.switches.firstMatch.tap() }
+            XCTAssertEqual(toggle.value as? String, "1")
+        }
         app.swipeDown()
         app.swipeDown()
 
@@ -39,6 +46,8 @@ final class HeartFollowsBreathTests: XCTestCase {
         shot.lifetime = .keepAlways
         add(shot)
 
+        assertInsideSafeArea(app)
+
         let bpm = try XCTUnwrap(Double(swing.label.replacingOccurrences(of: " bpm", with: "")))
         let sync = try XCTUnwrap(Double(app.staticTexts["rsaSync"].label.replacingOccurrences(of: "%", with: "")))
         XCTAssertTrue((6...14).contains(bpm), "fixture follow_6 fitted swing is 8.2–8.6 bpm, read \(bpm)")
@@ -57,5 +66,21 @@ final class HeartFollowsBreathTests: XCTestCase {
         add(help)
         app.buttons["sessionHelpDone"].tap()
         XCTAssertTrue(app.staticTexts["rsaSwing"].waitForExistence(timeout: 5), "Done returns to the session")
+    }
+
+    /// straplog-uoc: with ECG, RSA, gauges and verdict all up, the screen still fits. XCUITest has
+    /// no safe-area API, so the insets are the iPhone 17's: Dynamic Island 62 pt, home indicator 34 pt.
+    @MainActor
+    private func assertInsideSafeArea(_ app: XCUIApplication) {
+        let window = app.windows.firstMatch.frame
+        XCTAssertTrue(app.descendants(matching: .any)["ecgWaiting"].exists
+                      || app.descendants(matching: .any)["ecgStrip"].exists, "the ECG strip is up")
+        for id in ["sessionSettings", "sessionHelp", "sessionLeave"] {
+            let top = app.buttons[id].frame.minY
+            XCTAssertGreaterThanOrEqual(top, window.minY + 62, "\(id) clears the status bar (minY \(top))")
+        }
+        let stop = app.buttons["pacerStop"]
+        XCTAssertTrue(stop.isHittable)
+        XCTAssertLessThanOrEqual(stop.frame.maxY, window.maxY - 34, "Stop clears the home indicator (maxY \(stop.frame.maxY))")
     }
 }
