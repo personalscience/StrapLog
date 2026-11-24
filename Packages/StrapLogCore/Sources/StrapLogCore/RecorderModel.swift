@@ -149,6 +149,9 @@ public final class RecorderModel {
     /// The live ECG's log line every 30 s, while it streams.
     @ObservationIgnored private var ecgTally = EcgTally()
     private static let ecgLog = Logger(subsystem: Bundle.main.bundleIdentifier ?? "StrapLogCore", category: "ecg")
+    private static let healthLog = Logger(subsystem: Bundle.main.bundleIdentifier ?? "StrapLogCore", category: "health")
+    /// Kept recordings not yet written to Apple Health.
+    private let healthPending: HealthPending
     /// Follows the breath against the running pacer while `breathWanted`.
     private var breathTracker: BreathTracker?
     /// Follows HR against the running pacer while `rsaWanted`.
@@ -172,6 +175,7 @@ public final class RecorderModel {
         self.display = display
         self.health = health
         self.healthOn = health != nil && defaults.bool(forKey: HealthPreferences.enabledKey)
+        self.healthPending = HealthPending(defaults: defaults)
         self.throttle = throttle
         self.exports = exports
         self.snapshotEveryMs = snapshotEveryMs
@@ -504,7 +508,10 @@ public final class RecorderModel {
             guard phase == .background, isRecording else { return }
             lastSnapshot = try await session.snapshot(into: exports.url())
         }
-        if phase == .foreground { await importSnapshots() }
+        if phase == .foreground {
+            await importSnapshots()
+            await sendPendingToHealth()
+        }
     }
 
     /// Imports snapshots from the export folders that the database lacks (after a reinstall,
@@ -542,6 +549,7 @@ public final class RecorderModel {
             try refreshRecordings()
             try refreshRecentNotes()
             try await reloadFinder()
+            healthPending.remove(id)
             await removeFromHealth(rec)
         }
     }
@@ -664,16 +672,36 @@ public final class RecorderModel {
         publishStatus()
     }
 
-    /// Writes a recording that was just kept to Apple Health, if the export is on. A failure
-    /// is reported and nothing more: the recording and its snapshot are already safe.
+    /// Writes a recording that was just kept to Apple Health, if the export is on, along with
+    /// any earlier ones still pending. A failure leaves it pending (`sendPendingToHealth`): the
+    /// recording and its snapshot are already safe.
     private func sendToHealth(_ finished: RecordingDetail?) async {
-        guard healthOn, let health, let id = finished?.recording.id else { return }
-        do {
-            guard let export = try await database.writer.read({ db in try HealthExport.load(id, db: db) }) else { return }
-            try await health.save(export)
-        } catch {
-            errorMessage = Self.healthMessage(error)
+        guard healthOn, let id = finished?.recording.id else { return }
+        healthPending.add(id)
+        await sendPendingToHealth()
+    }
+
+    /// Writes every kept recording that has not reached Apple Health yet. A Watch stop with the
+    /// phone locked fails (HealthKit's store stays closed until unlock), so this runs again at
+    /// launch, on foreground and when protected data becomes available. A failure is logged,
+    /// and shown only in the foreground, where the user can act on it.
+    public func sendPendingToHealth() async {
+        guard healthOn, let health else { return }
+        for id in healthPending.ids {
+            do {
+                let export = try await database.writer.read { db in try HealthExport.load(id, db: db) }
+                if let export { try await health.save(export) }
+                // A recording deleted or still open has nothing to write.
+                healthPending.remove(id)
+                Self.healthLog.info("Apple Health: wrote recording \(id)")
+            } catch {
+                Self.healthLog.error("Apple Health: recording \(id) left pending: \(error.localizedDescription, privacy: .public)")
+                if inForeground { errorMessage = Self.healthMessage(error) }
+                return
+            }
         }
+        // Everything is through: an earlier failure's message is out of date.
+        if errorMessage?.hasPrefix(Self.healthMessagePrefix) == true { errorMessage = nil }
     }
 
     /// Removes a deleted recording's samples from Apple Health. Tried even with the export off,
@@ -685,8 +713,10 @@ public final class RecorderModel {
         }
     }
 
+    private static let healthMessagePrefix = "Apple Health: "
+
     private static func healthMessage(_ error: any Error) -> String {
-        "Apple Health: \(error.localizedDescription)"
+        healthMessagePrefix + error.localizedDescription
     }
 
     /// `reexport` into the current folder, `lastSnapshot` pointing at it, other folders reindexed.

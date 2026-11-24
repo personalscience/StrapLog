@@ -149,4 +149,55 @@ struct RecorderModelHealthTests {
         #expect(model.recordings.count == 1)
         #expect(FileManager.default.fileExists(atPath: try #require(model.lastSnapshot).path))
     }
+
+    @Test("a write that fails in the background (Watch stop, phone locked) is kept and retried")
+    func pendingRetried() async throws {
+        defer { try? FileManager.default.removeItem(at: dir) }
+        await model.setHealth(true)
+        await model.appPhase(.background)
+        await record("strength")
+        await sink.fail()
+        _ = await model.run(.stop)
+        #expect(await sink.saved.isEmpty)
+        #expect(model.errorMessage == nil, "no one to tell in the background")
+        #expect(HealthPending(defaults: defaults).ids.count == 1)
+
+        // Still locked: stays pending.
+        await model.sendPendingToHealth()
+        #expect(HealthPending(defaults: defaults).ids.count == 1)
+
+        // Unlocked, in a later process.
+        await sink.fail(false)
+        let relaunched = RecorderModel(database: database, exports: ExportFolder(local: dir), clock: clock,
+                                       defaults: defaults, health: sink)
+        await relaunched.appPhase(.foreground)
+        #expect(await sink.saved.count == 1)
+        #expect(HealthPending(defaults: defaults).ids.isEmpty)
+        await relaunched.sendPendingToHealth()
+        #expect(await sink.saved.count == 1, "written once")
+    }
+
+    @Test("a pending recording goes out with the next save, and a deleted one is dropped")
+    func pendingWithNextSave() async throws {
+        defer { try? FileManager.default.removeItem(at: dir) }
+        await model.setHealth(true)
+        await record("a")
+        await sink.fail()
+        await model.stop()
+        #expect(model.errorMessage != nil)
+        await sink.fail(false)
+        clock.advance(byMs: 60_000)
+        await record("b")
+        await model.stop()
+        #expect(await sink.saved.map(\.key).count == 2)
+        #expect(model.errorMessage == nil, "the stale failure is cleared")
+
+        clock.advance(byMs: 60_000)
+        await record("c")
+        await sink.fail()
+        await model.stop()
+        #expect(HealthPending(defaults: defaults).ids.count == 1)
+        await model.delete(try #require(model.recordings.first { $0.name == "c" }))
+        #expect(HealthPending(defaults: defaults).ids.isEmpty)
+    }
 }

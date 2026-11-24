@@ -38,8 +38,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     }
 
     /// First unlock after a reboot: a restoration launch before it could not open the database.
+    /// Any unlock: a Watch stop while locked could not reach Apple Health, which can take it now.
     func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) {
-        if case .success(let launcher) = launcher { launcher.start() }
+        guard case .success(let launcher) = launcher else { return }
+        launcher.start()
+        if let model = launcher.model { Task { await model.sendPendingToHealth() } }
     }
 
     /// Best effort: a force-quit from the switcher of a suspended app never gets here, and the
