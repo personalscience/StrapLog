@@ -137,6 +137,16 @@ enum Formats {
         v.map { String(format: "%.0f bpm", $0) } ?? "--"
     }
 
+    /// Breaths per minute as `12.6/min`, or `--`.
+    static func breaths(_ rate: BreathRate?) -> String {
+        rate.map { String(format: "%.1f/min", $0.perMinute) } ?? "--"
+    }
+
+    /// Minutes the breathing rate was read from, of those with motion: `10 of 17 min`, or nil.
+    static func breathMinutes(_ rate: BreathRate?) -> String? {
+        rate.map { "\($0.windows) of \($0.ofWindows) min" }
+    }
+
     /// A fraction as `1.2 %`, or `--`.
     static func percent(_ fraction: Double?) -> String {
         fraction.map { String(format: "%.1f %%", $0 * 100) } ?? "--"

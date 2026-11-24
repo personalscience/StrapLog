@@ -22,10 +22,13 @@ public struct SessionSummary: Sendable, Equatable {
     public var artifactRate: Double?
     /// Minutes per α1 band; a band with no windows is absent.
     public var alpha1Minutes: [Alpha1Band: Double]
+    /// Breaths per minute from the strap's motion rows; nil when too few minutes show a clear
+    /// breath (`BreathRate`).
+    public var breathRate: BreathRate?
 
     /// `rrMs` and `tEndMs` are the beats in recording order; window time zero is the first beat.
     public init(rrMs: [Double], tEndMs: [Int64], durationMs: Int64?, coverage: Double,
-                analyzer: WindowAnalyzer = WindowAnalyzer()) {
+                motion: [MotionSecond] = [], analyzer: WindowAnalyzer = WindowAnalyzer()) {
         let cleaning = analyzer.cleaner.clean(rrMs)
         let clean = cleaning.kept
         self.durationMs = durationMs
@@ -34,6 +37,7 @@ public struct SessionSummary: Sendable, Equatable {
         meanHR = TimeDomain.meanHR(clean)
         rmssd = TimeDomain.rmssd(clean)
         artifactRate = cleaning.artifactRate
+        breathRate = BreathRate(motion)
 
         let origin = tEndMs.first ?? 0
         let timed = zip(tEndMs, rrMs).map { TimedSample(t: Double($0 - origin) / 1000, value: $1) }
@@ -44,10 +48,10 @@ public struct SessionSummary: Sendable, Equatable {
             .reduce(into: [:]) { $0[Alpha1Band(alpha1: $1), default: 0] += minutesPerWindow }
     }
 
-    /// The summary of `recording` from its beats.
-    public init(_ recording: Recording, beats: [Beat], coverage: Coverage) {
+    /// The summary of `recording` from its beats and, for the breathing rate, its motion rows.
+    public init(_ recording: Recording, beats: [Beat], coverage: Coverage, motion: [MotionSecond] = []) {
         self.init(rrMs: beats.map(\.rrMs), tEndMs: beats.map(\.tEndMsEst),
                   durationMs: recording.endedAtMs.map { $0 - recording.startedAtMs },
-                  coverage: coverage.fraction)
+                  coverage: coverage.fraction, motion: motion)
     }
 }

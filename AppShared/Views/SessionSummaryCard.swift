@@ -19,6 +19,8 @@ struct SessionSummaryCard: View {
                     stat("RMSSD", Formats.ms(summary.rmssd), id: "summaryRMSSD")
                     stat("Artifacts", Formats.percent(summary.artifactRate), id: "summaryArtifacts")
                     stat("Coverage", Formats.percent(summary.coverage), id: "summaryCoverage")
+                    stat("Breathing", Formats.breaths(summary.breathRate), id: "summaryBreathing",
+                         footnote: Formats.breathMinutes(summary.breathRate))
                 }
             }
             Alpha1MinutesBar(minutes: summary.alpha1Minutes)
@@ -26,10 +28,13 @@ struct SessionSummaryCard: View {
         .padding(.vertical, 4)
     }
 
-    private func stat(_ title: String, _ value: String, id: String) -> some View {
+    private func stat(_ title: String, _ value: String, id: String, footnote: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.caption).foregroundStyle(.secondary)
             Text(value).font(.headline.monospacedDigit()).accessibilityIdentifier(id)
+            if let footnote {
+                Text(footnote).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+            }
         }
         .accessibilityElement(children: .combine)
     }

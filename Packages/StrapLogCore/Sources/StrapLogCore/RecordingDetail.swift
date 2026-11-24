@@ -33,6 +33,8 @@ public struct RecordingDetail: Sendable {
     public static func load(_ id: Int64, db: Database) throws -> RecordingDetail? {
         guard let recording = try Recording.fetchOne(db, key: id) else { return nil }
         let beats = try Beat.filter(sql: "recording_id = ?", arguments: [id]).order(sql: "id").fetchAll(db)
+        let motion = try MotionSecond.filter(sql: "recording_id = ?", arguments: [id])
+            .order(sql: "second_ms").fetchAll(db)
         let markers = try RecordingEvent.fetchAll(db, sql: """
             SELECT * FROM event WHERE recording_id = ? AND kind = 'marker' ORDER BY at_ms, id
             """, arguments: [id])
@@ -43,7 +45,8 @@ public struct RecordingDetail: Sendable {
         for beat in beats { live.add(beat) }
         return RecordingDetail(recording: recording, markers: markers,
                                summary: SessionSummary(recording, beats: beats,
-                                                       coverage: try Coverage.of(recording: id, db: db)),
+                                                       coverage: try Coverage.of(recording: id, db: db),
+                                                       motion: motion),
                                rsa: RSASummary.of(recording, events: pacerEvents, beats: beats),
                                live: live)
     }
