@@ -152,7 +152,7 @@ straplog events &lt;file.sqlite&gt; --markers</code></pre>
 </ol>
 <h4 id="first-launch">First launch</h4>
 <p>When StrapLog opens for the first time, iOS asks for permission to use <strong>Bluetooth</strong>. Allow it, or StrapLog cannot hear the strap.</p>
-<p>StrapLog then looks for a strap nearby. The <strong>heart</strong> at the top left of the screen shows what is happening:</p>
+<p>StrapLog has four tabs along the bottom: <strong>Record</strong>, <strong>Recordings</strong>, <strong>Breathe</strong> and <strong>Settings</strong>. It opens on Record and looks for a strap nearby. The <strong>heart</strong> at the top left of Record shows what is happening:</p>
 <ul>
 <li><strong>Grey and pulsing:</strong> searching.</li>
 <li><strong>Red and glowing:</strong> connected. Your heart rate appears within a few seconds.</li>
@@ -163,16 +163,16 @@ straplog events &lt;file.sqlite&gt; --markers</code></pre>
 <h4 id="your-first-recording">Your first recording</h4>
 <ol>
 <li>Put the strap on and wait for the red heart.</li>
-<li>On Home, choose <strong>Other</strong>, and tap <strong>Start</strong>.</li>
+<li>On <strong>Record</strong>, choose <strong>Other</strong>, and tap <strong>Start recording</strong>.</li>
 <li>Sit still for a few minutes and watch the numbers fill in. Heart rate shows at once; the HRV numbers need about 2 minutes of beats.</li>
 <li>Tap <strong>Stop…</strong> and choose <strong>Save</strong>. StrapLog saves the recording and writes its file.</li>
 </ol>
-<figure class="shot"><img src="img/guide/guide-home.jpg" alt="Home after a recording: the Last recording card sums it up" loading="lazy"><figcaption>Home after a recording: the <em>Last recording</em> card sums it up</figcaption></figure>
+<figure class="shot"><img src="img/guide/guide-home.jpg" alt="Record after a recording: the Just recorded card sums it up" loading="lazy"><figcaption>Record after a recording: the <em>Just recorded</em> card sums it up</figcaption></figure>
 
 <p>That's it. The chapters below explain everything else.</p>
 <h3 id="recording">Recording</h3>
 <h4 id="choosing-an-activity">Choosing an activity</h4>
-<p>Home offers two activities. StrapLog remembers the one you used last.</p>
+<p>Record offers two activities. StrapLog remembers the one you used last.</p>
 <table>
 <thead>
 <tr>
@@ -211,12 +211,12 @@ straplog events &lt;file.sqlite&gt; --markers</code></pre>
 <li>The α1 view shades the intensity bands and draws the 0.75 and 0.50 lines.</li>
 <li>Markers appear as labelled dashed lines.</li>
 </ul>
-<p><strong>Markers</strong> sit below the chart (see <em>Markers</em>). The <strong>wind</strong> button at the top opens the breathing pacer (see <em>Paced breathing</em>).</p>
+<p><strong>Markers</strong> sit below the chart (see <em>Markers</em>). The <strong>Breathe</strong> tab has the breathing pacer (see <em>Paced breathing</em>); the recording carries on while you use it.</p>
 <p>In landscape, the numbers sit on the left and the chart fills the right.</p>
 <h4 id="stopping">Stopping</h4>
 <p>Tap <strong>Stop…</strong> and choose:</p>
 <ul>
-<li><strong>Save</strong> closes the recording, writes its file and shows a summary on Home.</li>
+<li><strong>Save</strong> closes the recording, writes its file and shows a summary on Record.</li>
 <li><strong>Save and share</strong> does the same, then opens the share sheet with the file (AirDrop, Mail, Messages).</li>
 <li><strong>Delete</strong> stops and throws the recording away, file and all. It asks again first, because this can't be undone.</li>
 <li><strong>Keep recording</strong> changes nothing.</li>
@@ -227,7 +227,7 @@ straplog events &lt;file.sqlite&gt; --markers</code></pre>
 <p>If iOS or you close StrapLog during a recording, it picks the same recording up again the next time it opens. A recording left untouched for more than 6 hours is closed instead.</p>
 <p>While recording, StrapLog rewrites the recording's file every 30 minutes and whenever it goes into the background, so even an unexpected shutdown loses very little.</p>
 <h3 id="sleep-recordings">Sleep recordings</h3>
-<p>Choose <strong>Sleep</strong> on Home before bed. Two extra settings appear:</p>
+<p>Choose <strong>Sleep</strong> on Record before bed. Two extra settings appear:</p>
 <ul>
 <li><strong>Stop at wake time</strong> (on by default).</li>
 <li><strong>Wake at</strong>: the time to stop (06:30 unless you change it).</li>
@@ -254,7 +254,7 @@ straplog events &lt;file.sqlite&gt; --markers</code></pre>
 <ul>
 <li><strong>Tap a marker button</strong> (<em>a</em>, <em>b</em>, <em>c</em>, <em>end</em> for Other; <em>lights out</em>, <em>awake</em>, <em>up</em> for Sleep) to add it now. When it is saved the button pops and flashes green, the phone gives a tap of feedback and the line above the buttons shows what was marked and when.</li>
 <li><strong>Tap +</strong> to type a note instead. The note is dated when you tap +, not when you finish typing. Your last 100 notes are listed, those from the same activity first, and typing narrows the list: "shou" finds <em>Shoulder Press 130</em>. Tap a note to log it, or tap its arrow to copy it into the field and edit it first, say to change the weight.</li>
-<li><strong>Long-press the marker row</strong> and choose <strong>Edit markers…</strong> to add, rename, delete or reorder the buttons. Each activity keeps its own set. Changes apply at once, even mid-recording. <strong>Restore … defaults</strong> brings back the original set.</li>
+<li><strong>Settings → Marker buttons</strong> lets you add, rename, delete or reorder the buttons (or long-press the marker row while recording and choose <strong>Edit markers…</strong>). Each activity keeps its own set. Changes apply at once, even mid-recording. <strong>Restore … defaults</strong> brings back the original set.</li>
 </ul>
 <p>You can also add markers from the Lock Screen, the Dynamic Island, the Apple Watch and Siri.</p>
 <h3 id="lock-screen-and-dynamic-island">Lock Screen and Dynamic Island</h3>
@@ -308,19 +308,18 @@ straplog events &lt;file.sqlite&gt; --markers</code></pre>
 <p>Beats that happen while the strap is out of touch are lost; the strap does not keep them for later. StrapLog keeps the recording open through any disconnect and carries on when the strap returns.</p>
 <p>The summary's <strong>Coverage</strong> is the share of the recording that had heart data. Any silence longer than 3 seconds counts as a gap. A few short gaps overnight are normal. Long gaps mean stretches with no data, and analysis skips the windows they fall in.</p>
 <h4 id="the-strap-sheet">The strap sheet</h4>
-<p>Tap the heart at the top left for details:</p>
+<p>Tap the heart at the top left of Record, or open <strong>Settings → Strap</strong>, for details:</p>
 <ul>
 <li><strong>Link, Device ID, Firmware, Serial, Battery.</strong> What the strap reports about itself. Replace its coin-cell battery when it reads below about 20 %. A weak battery is the most common cause of dropouts.</li>
 <li><strong>Contact.</strong> Whether the electrodes touch skin. Poor contact means noisy or missing beats: wet the electrodes and tighten the strap.</li>
 <li><strong>Beats</strong> (while recording). How many heartbeats have been saved. At rest this grows by about your heart rate each minute. If it stalls while heart rate keeps updating, the strap is not sending beats: check contact.</li>
 <li><strong>Since last notification.</strong> Seconds since the strap last reported. Normally under 1.5 s; a climbing number means the link has dropped.</li>
 <li><strong>Longest gap.</strong> The longest silence in this recording.</li>
-<li><strong>Last export.</strong> Where the latest file was written.</li>
 <li><strong>Use a Different Strap.</strong> Forgets your strap and connects to the next one StrapLog finds. Take the old strap off first. Not available while recording.</li>
 </ul>
 <h3 id="your-recordings">Your recordings</h3>
-<p>Home lists every recording with its name, local start time, duration and beat count. <strong>open</strong> means it is still recording.</p>
-<p>After you stop, a <strong>Last recording</strong> card sums up the session:</p>
+<p>The <strong>Recordings</strong> tab lists every recording under its month, with its name, local start time, duration and beat count. <strong>open</strong> means it is still recording.</p>
+<p>After you stop, a <strong>Just recorded</strong> card on Record sums up the session:</p>
 <ul>
 <li><strong>Duration</strong>, <strong>Mean HR</strong> and <strong>RMSSD</strong> over the whole recording, after artifact removal.</li>
 <li><strong>Lowest HR</strong>: the lowest 2-minute average. For a night, this is your sleeping low. The 2-minute average means one missed beat cannot fake a low.</li>
@@ -332,7 +331,7 @@ straplog events &lt;file.sqlite&gt; --markers</code></pre>
 <p>You can change the name, activity and notes there. Saving renames the file to match.</p>
 <figure class="shot"><img src="img/guide/guide-detail.jpg" alt="A finished recording&#x27;s page" loading="lazy"><figcaption>A finished recording's page</figcaption></figure>
 
-<p><strong>Swipe a row left</strong> to delete a recording. This removes it from the iPhone <em>and</em> deletes its file from iCloud Drive, so share or copy the file first if you want to keep it.</p>
+<p><strong>Swipe a row left</strong> in Recordings, or tap <strong>Delete recording</strong> at the bottom of its page, to delete a recording. This removes it from the iPhone <em>and</em> deletes its file from iCloud Drive, so share or copy the file first if you want to keep it.</p>
 <h3 id="analyzing-your-recordings">Analyzing your recordings</h3>
 <p>StrapLog's numbers on screen are a live view. The real product is the file each recording leaves behind: every beat, marker and posture change, in a format any tool can read (see <em>Exports and your data</em>). Ready-made analyses read those files directly.</p>
 <p><strong>Claude skills.</strong> Five open-source skills for Claude Code turn a recording into a report:</p>
@@ -353,7 +352,7 @@ straplog events &lt;file.sqlite&gt; --markers</code></pre>
 <p>The skills, the package and StrapLog itself are open source; personalscience.com/docs/straplog links to all three.</p>
 <h3 id="exports-and-your-data">Exports and your data</h3>
 <h4 id="where-the-files-go">Where the files go</h4>
-<p>Every recording is saved as one file in <strong>Files → iCloud Drive → StrapLog</strong>, or in <strong>Files → On My iPhone → StrapLog</strong> if iCloud Drive is off. The exact location appears under <strong>Last export</strong>.</p>
+<p>Every recording is saved as one file in <strong>Files → iCloud Drive → StrapLog</strong>, or in <strong>Files → On My iPhone → StrapLog</strong> if iCloud Drive is off. The exact location appears in <strong>Settings</strong> under <strong>Last export</strong>.</p>
 <p>Files are named by start time and name, like <code>261016-2304-sleep_2026-10-16.sqlite</code>. The folder also holds an <code>index.json</code> listing every recording.</p>
 <p>On a recording's page, <strong>Share export</strong> sends the file anywhere (AirDrop, Mail, Messages), and <strong>Export again</strong> rewrites it if it went missing.</p>
 <h4 id="opening-the-files-elsewhere">Opening the files elsewhere</h4>
@@ -367,8 +366,17 @@ straplog events &lt;file.sqlite&gt; --markers</code></pre>
 <li><strong>meta</strong>: the file format and version.</li>
 </ul>
 <p>All times are stored in UTC (milliseconds since 1970), with your time-zone offset saved for each recording. A beat's time is an estimate, because the strap does not time-stamp beats: StrapLog infers it from when the phone received each beat.</p>
+<h4 id="apple-health">Apple Health</h4>
+<p>Turn on <strong>Save recordings to Apple Health</strong> in <strong>Settings</strong> and allow StrapLog to write when iOS asks. Settings then shows whether Health allows it, and whether any recording is still waiting to be saved. From then on, each recording you keep is also saved to Apple Health when it stops:</p>
+<ul>
+<li><strong>Heart Rate</strong>: the strap's reading, about once a second.</li>
+<li><strong>Heart Rate Variability</strong>: SDNN of the clean beats in each 5 minutes of the recording. A recording shorter than a minute gets none, and neither does a stretch where most beats were lost.</li>
+<li><strong>Beat-to-beat measurements</strong>: every clean heartbeat, with artifacts left out and marked as gaps.</li>
+</ul>
+<p>It is off until you turn it on. StrapLog only writes to Apple Health and never reads from it. A recording you delete in StrapLog is removed from Apple Health too. Recordings made before you turned it on are not added.</p>
+<p>Apple Health reports HRV as SDNN, not RMSSD, and mixes StrapLog's values with your Apple Watch's on one chart. SDNN during exercise is far lower than at rest, so expect workout recordings to pull that chart down.</p>
 <h4 id="reinstalling">Reinstalling</h4>
-<p>Your recordings live in two places: the app's own database, and the files above. If you delete and reinstall StrapLog, it reads the files back in when it opens, and your recordings reappear on Home. Files that iCloud has moved off the phone come back a little later, once they have downloaded.</p>
+<p>Your recordings live in two places: the app's own database, and the files above. If you delete and reinstall StrapLog, it reads the files back in when it opens, and your recordings reappear in Recordings. Files that iCloud has moved off the phone come back a little later, once they have downloaded.</p>
 <p>Files in <em>On My iPhone</em> are deleted along with the app. If iCloud Drive is off, copy the StrapLog folder somewhere safe before you delete the app.</p>
 <h3 id="shortcuts-and-siri">Shortcuts and Siri</h3>
 <p>StrapLog's actions work from Siri, the Shortcuts app and the iPhone's Action button, without opening the app:</p>
@@ -377,7 +385,7 @@ straplog events &lt;file.sqlite&gt; --markers</code></pre>
 <li><strong>Stop Recording</strong>: "Stop StrapLog." Stops and writes the file.</li>
 <li><strong>Add Marker</strong>: "Mark StrapLog." Siri asks what happened. If you say the name of a marker button it is stored as that marker, otherwise as a note.</li>
 </ul>
-<p>A Sleep start uses the wake time set on Home.</p>
+<p>A Sleep start uses the wake time set on Record.</p>
 <h4 id="start-recording-automatically-at-bedtime">Start recording automatically at bedtime</h4>
 <ol>
 <li>Open <strong>Shortcuts → Automation → New Automation → Sleep</strong> (or <strong>Focus → Sleep</strong>).</li>
@@ -541,63 +549,69 @@ straplog events &lt;file.sqlite&gt; --markers</code></pre>
 <li>The 0.75 and 0.50 lines are averages from research. Your own thresholds may sit a little higher or lower.</li>
 </ul>
 <h3 id="paced-breathing">Paced breathing</h3>
-<p>Tap the <strong>wind</strong> button at the top of the screen to open the pacer screen and breathe along with a guide, any time, recording or not. Tap the wind button again to go back; the pacer keeps running behind Home or the recording, and the wind button stays filled while it does.</p>
+<p>Open the <strong>Breathe</strong> tab, set a rate and tap <strong>Start pacer</strong> to breathe along with a guide full screen, any time, recording or not. The wind button at the top right of that screen leaves it with the pacer still running; the Breathe tab's icon stays filled while it does, and <strong>Back to the session</strong> on that tab returns to it.</p>
 <figure class="shot"><img src="img/guide/guide-pacer.jpg" alt="The breathing pacer" loading="lazy"><figcaption>The breathing pacer</figcaption></figure>
 
 <h4 id="resonance-breathing-in-brief">Resonance breathing in brief</h4>
 <p>Your heart rate is never perfectly steady. Each time you breathe in it speeds up a little, and each time you breathe out it slows down. This rise and fall is called <strong>respiratory sinus arrhythmia</strong> (RSA), and it is a healthy sign: it shows the vagus nerve, the brake on your heart, working with every breath.</p>
 <p>A second rhythm runs alongside it. When your blood pressure rises, a reflex in your arteries (the <em>baroreflex</em>) slows the heart to bring it down, and the heart rate change itself nudges blood pressure a few seconds later. That loop has a natural period of about 10 seconds. If you breathe at the same period, about 6 breaths a minute, the two rhythms push together like a child on a swing pushed at just the right moment, and your heart rate swings far more than at any other pace. That pace is your <strong>resonance rate</strong>.</p>
 <p>At resonance the RR chart turns into big, smooth waves, heart rate peaks just as you start to breathe out, and SDNN rises well above its usual resting value. Practising there exercises the baroreflex, which is why slow-breathing programmes (HRV biofeedback) aim for it, typically 10–20 minutes a day.</p>
-<p>Most people's resonance rate lies between <strong>4.5 and 7 breaths a minute</strong>. Taller people tend to sit at the slower end. It is personal, and fairly stable, so it is worth measuring once and checking now and then: see <em>Find your resonance rate</em> below.</p>
+<p>Most people's resonance rate lies between <strong>4.5 and 7 breaths a minute</strong>. Taller people tend to sit at the slower end. It is personal, but it is a range more than a point: near the top the swing changes little from one rate to the next, so a single measurement can land half a breath either way. See <em>Find your resonance rate</em> below.</p>
 <h4 id="setting-up-the-pacer">Setting up the pacer</h4>
 <ul>
 <li><strong>Rate:</strong> 6 breaths a minute by default (5 seconds in, 5 seconds out), adjustable from 4.5 to 10. The pacer remembers the rate you chose.</li>
-<li><strong>Your rate:</strong> once you have found your resonance rate, the pacer screen shows it above the rate (<em>Your rate: 5.5/min · found Nov 15</em>), with a <strong>Use</strong> button whenever the pacer is set to something else.</li>
+<li><strong>Your rate:</strong> once you have found your resonance rate, the Breathe tab shows it above the rate (<em>Your rate: 5.5/min · found Nov 15</em>), with a <strong>Use</strong> button whenever the pacer is set to something else.</li>
 <li><strong>Inhale to exhale:</strong> <strong>1:1</strong>, <strong>4:6</strong> or <strong>1:2</strong>, remembered with the rate. The ratio is a preference. Studies disagree on whether a longer exhale changes HRV, so the file records which ratio you used and you can compare for yourself.</li>
-<li><strong>Sound</strong> is off by default. Turn it on to hear a bell at each turn: a higher one to breathe in, a lower one to breathe out, each fading across the whole half-breath. It plays with the phone locked or in a pocket. It plays alongside music and ignores the silent switch, so the Sound toggle is the mute. The phone also taps at each turn while the screen is on, so you can close your eyes.</li>
+<li><strong>Sound</strong> (in <strong>Settings → Breathing pacer</strong>) is off by default. Turn it on to hear a bell at each turn: a higher one to breathe in, a lower one to breathe out, each fading across the whole half-breath. It plays with the phone locked or in a pocket. It plays alongside music and ignores the silent switch, so the Sound toggle is the mute. The phone also taps at each turn while the screen is on, so you can close your eyes.</li>
 </ul>
 <h4 id="watching-while-you-breathe">Watching while you breathe</h4>
-<p>Three switches under the pacer show what your body is doing. Each works only with the pacer screen open and the app in front, and each uses a little more strap battery.</p>
+<p>Three switches in <strong>Settings → Breathing pacer</strong> show what your body is doing (the slider button at the top left of the session opens the same switches without leaving it). Each works only with the pacer screen open and the app in front, and each uses a little more strap battery.</p>
 <p><strong>Heartbeat (ECG)</strong> shows the strap's live ECG under the pacer, with a dot on each beat and a line at each turn of the breath (teal in, indigo out). The flower pulses on each beat too, so you can start a breath on a beat. The ECG is for watching only: it isn't saved in the recording. It shows a second or so late, because the strap sends ECG in batches.</p>
-<p><strong>My breath</strong> makes the flower follow your own breathing, read from the strap's motion sensor as your chest rises and falls. A dashed ring shows where the pacer wants you, so you can see whether you're ahead, behind or in step. For the first 20 seconds or so it shows "Finding your breath…" while it learns which way your chest moves, so follow the pacer closely at the start. After half a minute, <strong>In step</strong> shows how closely your breathing has followed the pacer over the last minute. Movement drowns out the breath: if you shift or turn, it asks you to hold still and then finds your breath again.</p>
+<p><strong>My breath</strong> makes the flower follow your own breathing, read from the strap's motion sensor as your chest rises and falls. A dashed ring shows where the pacer wants you, so you can see whether you're ahead, behind or in step. For the first 20 seconds or so it shows "Finding your breath…" while it learns which way your chest moves, so follow the pacer closely at the start. After half a minute, the <strong>Breath</strong> gauge shows how closely your breathing has followed the pacer over the last minute. Movement drowns out the breath: if you shift or turn, it asks you to hold still and then finds your breath again.</p>
 <p><strong>Heart follows breath</strong> shows RSA as it happens. The flower shrinks to make room for a chart of the last minute of heart rate, one dot per beat, over the pacer's breath (shaded: full lungs at the top). Below it:</p>
 <ul>
-<li><strong>Swing</strong>: how far your heart rate rises and falls with the breath over the last four breaths, in beats per minute. Push this one up. It grows as you near your resonance rate, and is usually larger in younger hearts.</li>
-<li><strong>Sync</strong>: how much of your heart rate's movement keeps time with the pacer. High when your heart follows the breath; low when you hold your breath, breathe at another pace, or ignore the chimes.</li>
-<li><strong>Where HR peaks</strong>, against the turn from in to out. Green when it peaks about a tenth of a breath after the turn (1 second at 6 per minute), the timing you see at resonance; amber when near, red when far off, grey when sync is too low to judge.</li>
-<li>One bar per breath: that breath's highest minus lowest heart rate. A gap means too few clean beats to measure.</li>
+<li><strong>Swing</strong>, under the <strong>Heart</strong> gauge: how far your heart rate rises and falls with the breath over the last four breaths, in beats per minute. Higher is better: push this one up. It grows as you near your resonance rate, and is usually larger in younger hearts.</li>
+<li><strong>Heart</strong> (sync): how much of your heart rate's movement keeps time with the pacer. High when your heart follows the breath; low when you hold your breath, breathe at another pace, or ignore the chimes.</li>
+<li><strong>Where HR peaks</strong>, against the turn from in to out, with its verdict in words (<em>on target</em>, <em>close</em>, <em>off target</em>). The <strong>Aim</strong> line beneath gives the target for your pace and ratio: just after you start breathing out at 1:1 (<em>Aim: 0.6 s into the out-breath</em> at 6 per minute), later with a shorter in-breath (1.6 s at 4:6, 2.3 s at 1:2), the timing you see at resonance. Green when on target, amber when close, red when far off, grey when sync is too low to judge. A second or two off is fine while Heart is high.</li>
+<li>One bar per breath, newest on the right: that breath's highest minus lowest heart rate. The label above gives the height of a full bar. A gap means too few clean beats to measure.</li>
 </ul>
+<p>Tap <strong>?</strong> at the top of the session screen for a short explanation of each part showing.</p>
 <p>Swing and sync appear after four full breaths and follow your breathing about four breaths behind. They start afresh each time you change the rate. Nothing here is saved live; the recording keeps every beat, and the recording's page works the numbers out again afterwards.</p>
-<h4 id="in-step-and-sync">In step and Sync</h4>
-<p>Both are percentages measured against the pacer, but they check different things:</p>
+<h4 id="breath-and-heart">Breath and Heart</h4>
+<p>With <strong>My breath</strong> or <strong>Heart follows breath</strong> on, two gauges sit under the flower. Both are percentages, but they check different things:</p>
 <ul>
-<li><strong>In step</strong> (the line under <em>Breathe in</em> / <em>Breathe out</em>, with <strong>My breath</strong> on) checks your <strong>lungs</strong>. It compares your chest's rise and fall, from the motion sensor, with the pacer's wave over the last minute. It is high when your breathing keeps the pacer's pace. It can't tell in from out by itself: it learns which way is "in" from the first 20 seconds, assuming you followed the pacer then. Drifting off the pacer after that scores low, but breathing opposite to it from the very start still reads as in step.</li>
-<li><strong>Sync</strong> (beside Swing, with <strong>Heart follows breath</strong> on) checks your <strong>heart</strong>. It is the share of your heart rate's rise and fall over the last four breaths that follows a wave at the pacer's pace. It counts any timing, so a heart that peaks late can still score high; <strong>Where HR peaks</strong> shows the timing.</li>
+<li><strong>Breath</strong> (<em>following the pacer</em>, with <strong>My breath</strong> on) checks your <strong>lungs</strong>. It compares your chest's rise and fall, from the motion sensor, with the pacer's wave over the last minute. It is high when your breathing keeps the pacer's pace. It can't tell in from out by itself: it learns which way is "in" from the first 20 seconds, assuming you followed the pacer then. Drifting off the pacer after that scores low, but breathing opposite to it from the very start still reads as following.</li>
+<li><strong>Heart</strong> (<em>following your breath</em>, with <strong>Heart follows breath</strong> on) checks your <strong>heart</strong>. It is the share of your heart rate's rise and fall over the last four breaths that follows a wave at the pacer's pace; the recording's page calls it <strong>sync</strong>. It counts any timing, so a heart that peaks late can still score high; <strong>Where HR peaks</strong> shows the timing. The <strong>swing</strong> sits under it.</li>
 </ul>
-<p>In step tells you whether you are following the pacer; Sync tells you whether your heart is following your breath. Read them together:</p>
+<p>Breath tells you whether you are following the pacer; Heart tells you whether your heart is following your breath. With both on, one line under the gauges reads them together. Breath counts as following from 30%, Heart from 60%:</p>
 <ul>
-<li><strong>Both high</strong>: you are breathing with the pacer and your heart is following. This is what you want.</li>
-<li><strong>In step high, Sync low</strong>: you are breathing well but your heart rate isn't rising and falling with it. This can happen at a rate far from your resonance rate, when you are tense, or when the strap is missing beats. Keep going, or try another rate.</li>
-<li><strong>In step low, Sync low</strong>: you are off the pacer. Slow down and match the chimes again.</li>
-<li><strong>In step low, Sync high</strong>: your heart is keeping the pace. Either you have drifted ahead of or behind the pacer, or the motion sensor isn't reading your breath well (after shifting position, or with the strap loose). Watch the dashed ring to tell which.</li>
+<li><strong>Both high</strong>: <em>Breathing with the pacer, and your heart is following.</em> This is what you want.</li>
+<li><strong>Breath high, Heart low</strong>: you are breathing well but your heart rate isn't rising and falling with it. This can happen at a rate far from your resonance rate, when you are tense, or when the strap is missing beats. Keep going, or try another rate.</li>
+<li><strong>Breath low, Heart low</strong>: you are off the pacer. Slow down and match the chimes again.</li>
+<li><strong>Breath low, Heart high</strong>: your heart is keeping the pace. Either you have drifted ahead of or behind the pacer, or the motion sensor isn't reading your breath well (after shifting position, or with the strap loose). Watch the dashed ring to tell which.</li>
 </ul>
-<p>In step needs half a minute of still breathing and is never saved. Sync is worked out again from the beats on the recording's page.</p>
+<p>Breath needs half a minute of still breathing and is never saved. Heart is worked out again from the beats on the recording's page.</p>
 <h4 id="find-your-resonance-rate">Find your resonance rate</h4>
-<p>The <strong>resonance finder</strong> in the <strong>Training</strong> panel at the top of the pacer screen finds your rate hands-free, by measuring your swing at six rates in one sitting. Until you have a rate, the panel says <em>Find your rate</em>.</p>
+<p>The <strong>resonance finder</strong> in the <strong>Training</strong> panel on the Breathe tab finds your rate hands-free, by measuring your swing at several rates in one sitting. Until you have a rate, the panel says <em>Find your rate</em>.</p>
 <ol>
 <li><strong>Prepare.</strong> Wet the strap and put it on. Sit upright in a chair, feet flat, hands resting in your lap, somewhere quiet. Not straight after a meal, coffee or exercise. Stop any open recording first; the finder makes its own.</li>
-<li><strong>Start.</strong> Tap <strong>resonance · 13 min</strong> and close your eyes. The bells sound at each turn during the run even with <strong>Sound</strong> off, and a voice tells you each step, through the phone's speaker or your headphones. You can lock the phone.</li>
-<li><strong>Breathe.</strong> A voice steps the pacer from <strong>7 breaths a minute</strong> down to <strong>6.5, 6, 5.5, 5 and 4.5</strong>, 2 minutes each, announcing each rate. Follow the chimes through the nose if you can, into the belly, gently. Slow breathing does not mean deep breathing: if you feel light-headed or tingly, breathe less air, not faster. Keep still and don't talk.</li>
-<li><strong>Listen for the answer.</strong> At the end the voice gives the rates where your heart swung most, for example <em>"Done. Largest swing from five to five and a half. Recording saved."</em> Rates within 5% of the largest swing count as a tie, and so does any rate between them, so the answer is often a range of a breath a minute or less. Throughout, the Training panel shows the step and the time left in it; <strong>Cancel training</strong> stops early and saves what was recorded so far.</li>
+<li><strong>Start.</strong> Tap <strong>resonance · 12 min</strong> and close your eyes. The bells sound at each turn during the run even with <strong>Sound</strong> off, and a voice tells you each step, through the phone's speaker or your headphones. You can lock the phone.</li>
+<li><strong>Breathe.</strong> A minute of warm-up at <strong>6 breaths a minute</strong> comes first; it is not scored, because your heart takes a little while to fall in with the chimes. Then the voice paces <strong>6.5, 6, 5.5, 5 and 4.5</strong>, 2 minutes each, in a different random order every run, announcing each rate. The order is shuffled so that no rate is always the fresh first one or the relaxed last one. Follow the chimes through the nose if you can, into the belly, gently. Slow breathing does not mean deep breathing: if you feel light-headed or tingly, breathe less air, not faster. Keep still and don't talk.</li>
+<li><strong>Listen for the answer.</strong> At the end the voice gives the rates where your heart swung most, for example <em>"Done. Largest swing from five to five and a half. Recording saved."</em> Rates within 10% of the largest swing count as a tie, and so does any rate between them, so the answer is usually a range. Throughout, the Training panel shows the step and the time left in it; <strong>Cancel training</strong> stops early and saves what was recorded so far, but a stopped run does not count toward your rate.</li>
 </ol>
-<p>StrapLog keeps the middle of that range as <strong>your rate</strong> and offers it on the pacer screen from then on. If your heart barely followed the chimes during the run (median sync under 60%), the voice says so instead and the run is not kept: slow-rate swings look large on such a run only because the faster ones never got going. Try again when you are more settled.</p>
-<p><strong>Check it on another day.</strong> A single run can be thrown off by a restless night, a big meal or a wandering mind. Run the finder two or three times, on different days, at a similar time. Your rate should come out within half a breath a minute each time. If two neighbouring rates trade places, either one is fine; pick the one with the higher sync, or simply the one you find more comfortable.</p>
-<p><strong>Then practise.</strong> Pace at your rate for 10–20 minutes, once or twice a day, ideally with <strong>Heart follows breath</strong> on so you can watch the swing grow. Re-run the finder every few months, or if your swing at your usual rate starts to look smaller.</p>
+<p>A rate needs at least 6 breaths with enough clean beats to be scored. If your heart barely followed the chimes during the run (median sync under 60%), the voice says so instead and the run does not count: slow-rate swings look large on such a run only because the faster ones never got going. Try again when you are more settled.</p>
+<h4 id="your-rate-is-a-range">Your rate is a range</h4>
+<p>One run's answer moves by half a breath a minute or more from day to day, even when nothing about you has changed: near the top, the swing differs between neighbouring rates by less than it varies from minute to minute. So StrapLog pools your runs. It takes your newest 8 runs that count, scales each to its own largest swing so a calm day doesn't outweigh a restless one, and ranks the rates on the combined curve. The Training panel shows the result, for example <em>5.0 /min (4.5–5.5) · 5 runs</em>, with a bar per rate and the range shaded. The middle of the range is <strong>your rate</strong>, and the pacer screen offers it from then on.</p>
+<p>Anywhere in the range works about as well (Steffen 2017, Sumińska 2026), so if another rate in it feels easier, use that.</p>
+<p><strong>Re-check to narrow it down.</strong> Once you have a rate, the finder's tile becomes <strong>resonance recheck · 8 min</strong>: the same warm-up, then 2 minutes each at your rate and half a breath either side, again in random order. Re-checks pool with the full sweeps. When three runs in a row leave your rate where it was, the panel says it has <strong>settled</strong> and stops prompting. Settling needs at least one full sweep among the latest four runs, so that re-checks alone, which only see three rates, can't confirm themselves. Run a re-check now and then to keep the rate current.</p>
+<p><strong>Runs</strong> under the result lists each recent run, sweep or re-check, and whether it counted. A run that doesn't count says why: stopped before the end, too few breaths measured, heart rate barely followed the breath, or older than the newest 8 runs.</p>
+<p><strong>When to run it.</strong> How settled you are matters more than the time on the clock. Run it rested and calm, at a time of day you can repeat, so your runs are comparable. Straight after waking isn't required, and it isn't always best: heart rate can still be high and the heart slow to follow the chimes then. No study has tested whether the time of day changes the answer, so consistency is the safest choice.</p>
+<p><strong>Then practise.</strong> Pace at your rate for 10–20 minutes, once or twice a day, ideally with <strong>Heart follows breath</strong> on so you can watch the swing grow.</p>
 <h4 id="what-the-recording-shows">What the recording shows</h4>
 <p>Open any recording that ran the pacer to see how your heart followed it.</p>
 <ul>
 <li><strong>Heart follows breath</strong> lists each stretch of pacing at one rate (<em>6.0/min · 4:00</em>): its <strong>swing</strong>, <strong>sync</strong>, and how many of its breaths had enough clean beats to count. Use it to compare sessions, ratios or times of day.</li>
-<li><strong>Resonance</strong> appears when a recording paced two or more rates, as the finder does. It ranks the rates by swing, largest first, and heads them with the range near the top (<em>Largest swing at 5.0–5.5/min</em>, the rates in it in bold). Beside each rate are its sync and how many 4-breath fits it rests on: a rate with only one or two fits, for example after the sensor lost contact, is a weak result. <strong>Use 5.0/min for the pacer</strong> makes the middle of the range your rate and sets the pacer to it. A run with low sync shows a warning instead of that button.</li>
+<li><strong>Resonance</strong> appears when a recording paced two or more rates, as the finder does. It ranks the rates by swing, largest first, and heads them with the range near the top (<em>Largest swing at 5.0–5.5/min</em>, the rates in it in bold). Beside each rate are its sync and how many 4-breath fits it rests on: a rate with only one or two fits, for example after the sensor lost contact, is a weak result. <strong>Use 5.0/min for the pacer</strong> makes the middle of this run's range your rate and sets the pacer to it. A run with low sync shows a warning instead of that button. On a finder run the section starts with your pooled rate and says whether this run counted toward it.</li>
 </ul>
 <h4 id="recording-the-pacer">Recording the pacer</h4>
 <p>The pacer is saved only while a recording is open. Start one while pacing and the recording notes the pacer from its first second; stop the recording and the pacer keeps going. While the pacer runs with no recording open, <strong>Record this session</strong> starts a <strong>Breathing</strong> recording without interrupting the breath. The recording stores the rate, the inhale and exhale lengths and the moment the pacer started, so your analysis knows exactly what was paced. Only <strong>Stop pacer</strong> stops it.</p>

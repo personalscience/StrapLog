@@ -7,7 +7,8 @@
 
 Reads build/screenshots/*.png (tools/screenshots.sh) and the tracked Watch PNGs, downscales each
 to at most 600 px wide as JPEG q80, and writes them twice: an imageset per picture in
-StrapLog/Resources/GuideImages.xcassets (the app) and site/straplog/img/guide/ (the web page).
+StrapLog/Resources/GuideImages.xcassets (the app) and site/straplog/img/guide/ (the web page),
+plus the web page's hero shots (HERO) in site/straplog/img/.
 Guide.md refers to them as ![caption](name.jpg). Both outputs are rebuilt from scratch, so a
 picture dropped from IMAGES disappears from both.
 """
@@ -34,6 +35,12 @@ IMAGES = {
     "guide-watch-no-iphone": "design/screenshots/watch/1-idle.png",
 }
 
+# Web page hero shots (site only) -> source PNG; site/straplog/index.html refers to img/<name>.jpg.
+HERO = {
+    "01-recording": "build/screenshots/01-recording.png",
+    "03-detail": "build/screenshots/03-detail.png",
+}
+
 CATALOG = {"info": {"author": "xcode", "version": 1}}
 
 
@@ -46,7 +53,7 @@ def jpeg(src: Path, dst: Path) -> None:
 
 
 def main() -> None:
-    missing = [s for s in IMAGES.values() if not (ROOT / s).exists()]
+    missing = [s for s in [*IMAGES.values(), *HERO.values()] if not (ROOT / s).exists()]
     if missing:
         raise SystemExit(f"missing {missing}; run tools/screenshots.sh first")
     for out in (ASSETS, SITE):
@@ -67,6 +74,9 @@ def main() -> None:
         total += size
         print(f"{name:24} {size // 1024:4} KB")
     print(f"{'total':24} {total // 1024:4} KB")
+    for name, src in HERO.items():
+        jpeg(ROOT / src, SITE.parent / f"{name}.jpg")
+        print(f"{name:24} hero")
 
 
 if __name__ == "__main__":
