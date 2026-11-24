@@ -22,6 +22,16 @@ struct HealthKitSink: HealthSink {
         }
     }
 
+    /// Sharing status is the one thing HealthKit tells a write-only app. Mixed answers across
+    /// the three types count as denied: a recording needs all of them.
+    func access() async -> HealthAccess {
+        guard HKHealthStore.isHealthDataAvailable() else { return .denied }
+        let statuses = Self.types.map { store.authorizationStatus(for: $0) }
+        if statuses.allSatisfy({ $0 == .sharingAuthorized }) { return .allowed }
+        if statuses.allSatisfy({ $0 == .notDetermined }) { return .notAsked }
+        return .denied
+    }
+
     func save(_ export: HealthExport) async throws {
         try await remove(key: export.key)
         try await saveHeartRates(export)

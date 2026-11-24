@@ -5,7 +5,8 @@ import UIKit
 /// The breathing session, full screen over everything while `RecorderModel.pacerScreenShown`
 /// (straplog-ffr.2). No scrolling: the flower gives way to the panels below it
 /// (`BreathingSessionDisplay.flower`), and the ECG strip and RSA trace shrink so the rest fits
-/// inside the safe area. Top right, the wind button leaves it with the pacer still
+/// inside the safe area. Top left, the slider opens the pacer's switches (`PacerOptionsSheet`)
+/// over it. Top right, the wind button leaves it with the pacer still
 /// running, and `?` opens `SessionHelpSheet` on the parts showing; top left during a Training
 /// run, the step and time left, with Cancel. The screen stays awake while it is up.
 struct BreathingSessionScreen: View {
@@ -21,7 +22,7 @@ struct BreathingSessionScreen: View {
                 if let training, trainingRuns {
                     trainingLine(training)
                 } else {
-                    Button("Pacer settings", systemImage: "slider.horizontal.3") { model.openPacerSetup() }
+                    Button("Pacer settings", systemImage: "slider.horizontal.3") { model.showPacerOptions(true) }
                         .labelStyle(.iconOnly)
                         .font(.title2)
                         .accessibilityIdentifier("sessionSettings")
@@ -90,6 +91,9 @@ struct BreathingSessionScreen: View {
         }
         .padding()
         .sheet(isPresented: $helpShown) { SessionHelpSheet(entries: display.help) }
+        .sheet(isPresented: .init(get: { model.pacerOptionsShown }, set: { model.showPacerOptions($0) })) {
+            PacerOptionsSheet(model: model, display: display).presentationDetents([.medium, .large])
+        }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }

@@ -25,7 +25,7 @@ StrapLog is a personal measurement tool, not a medical device. It does not diagn
 
 When StrapLog opens for the first time, iOS asks for permission to use **Bluetooth**. Allow it, or StrapLog cannot hear the strap.
 
-StrapLog then looks for a strap nearby. The **heart** at the top left of the screen shows what is happening:
+StrapLog has four tabs along the bottom: **Record**, **Recordings**, **Breathe** and **Settings**. It opens on Record and looks for a strap nearby. The **heart** at the top left of Record shows what is happening:
 
 - **Grey and pulsing:** searching.
 - **Red and glowing:** connected. Your heart rate appears within a few seconds.
@@ -38,11 +38,11 @@ When you start your first recording, iOS also asks whether StrapLog may send **n
 ### Your first recording
 
 1. Put the strap on and wait for the red heart.
-2. On Home, choose **Other**, and tap **Start**.
+2. On **Record**, choose **Other**, and tap **Start recording**.
 3. Sit still for a few minutes and watch the numbers fill in. Heart rate shows at once; the HRV numbers need about 2 minutes of beats.
 4. Tap **Stop…** and choose **Save**. StrapLog saves the recording and writes its file.
 
-![Home after a recording: the *Last recording* card sums it up](guide-home.jpg)
+![Record after a recording: the *Just recorded* card sums it up](guide-home.jpg)
 
 That's it. The chapters below explain everything else.
 
@@ -50,7 +50,7 @@ That's it. The chapters below explain everything else.
 
 ### Choosing an activity
 
-Home offers two activities. StrapLog remembers the one you used last.
+Record offers two activities. StrapLog remembers the one you used last.
 
 | Activity | Use it for | What's different |
 |---|---|---|
@@ -81,7 +81,7 @@ You can start a recording before the strap connects. Beats are saved from the mo
 - The α1 view shades the intensity bands and draws the 0.75 and 0.50 lines.
 - Markers appear as labelled dashed lines.
 
-**Markers** sit below the chart (see *Markers*). The **wind** button at the top opens the breathing pacer (see *Paced breathing*).
+**Markers** sit below the chart (see *Markers*). The **Breathe** tab has the breathing pacer (see *Paced breathing*); the recording carries on while you use it.
 
 In landscape, the numbers sit on the left and the chart fills the right.
 
@@ -89,7 +89,7 @@ In landscape, the numbers sit on the left and the chart fills the right.
 
 Tap **Stop…** and choose:
 
-- **Save** closes the recording, writes its file and shows a summary on Home.
+- **Save** closes the recording, writes its file and shows a summary on Record.
 - **Save and share** does the same, then opens the share sheet with the file (AirDrop, Mail, Messages).
 - **Delete** stops and throws the recording away, file and all. It asks again first, because this can't be undone.
 - **Keep recording** changes nothing.
@@ -106,7 +106,7 @@ While recording, StrapLog rewrites the recording's file every 30 minutes and whe
 
 ## Sleep recordings
 
-Choose **Sleep** on Home before bed. Two extra settings appear:
+Choose **Sleep** on Record before bed. Two extra settings appear:
 
 - **Stop at wake time** (on by default).
 - **Wake at**: the time to stop (06:30 unless you change it).
@@ -138,7 +138,7 @@ A marker stamps the current moment with a label: "lying down", "start stage 3", 
 
 - **Tap a marker button** (*a*, *b*, *c*, *end* for Other; *lights out*, *awake*, *up* for Sleep) to add it now. When it is saved the button pops and flashes green, the phone gives a tap of feedback and the line above the buttons shows what was marked and when.
 - **Tap +** to type a note instead. The note is dated when you tap +, not when you finish typing. Your last 100 notes are listed, those from the same activity first, and typing narrows the list: "shou" finds *Shoulder Press 130*. Tap a note to log it, or tap its arrow to copy it into the field and edit it first, say to change the weight.
-- **Long-press the marker row** and choose **Edit markers…** to add, rename, delete or reorder the buttons. Each activity keeps its own set. Changes apply at once, even mid-recording. **Restore … defaults** brings back the original set.
+- **Settings → Marker buttons** lets you add, rename, delete or reorder the buttons (or long-press the marker row while recording and choose **Edit markers…**). Each activity keeps its own set. Changes apply at once, even mid-recording. **Restore … defaults** brings back the original set.
 
 You can also add markers from the Lock Screen, the Dynamic Island, the Apple Watch and Siri.
 
@@ -217,21 +217,20 @@ The summary's **Coverage** is the share of the recording that had heart data. An
 
 ### The strap sheet
 
-Tap the heart at the top left for details:
+Tap the heart at the top left of Record, or open **Settings → Strap**, for details:
 
 - **Link, Device ID, Firmware, Serial, Battery.** What the strap reports about itself. Replace its coin-cell battery when it reads below about 20 %. A weak battery is the most common cause of dropouts.
 - **Contact.** Whether the electrodes touch skin. Poor contact means noisy or missing beats: wet the electrodes and tighten the strap.
 - **Beats** (while recording). How many heartbeats have been saved. At rest this grows by about your heart rate each minute. If it stalls while heart rate keeps updating, the strap is not sending beats: check contact.
 - **Since last notification.** Seconds since the strap last reported. Normally under 1.5 s; a climbing number means the link has dropped.
 - **Longest gap.** The longest silence in this recording.
-- **Last export.** Where the latest file was written.
 - **Use a Different Strap.** Forgets your strap and connects to the next one StrapLog finds. Take the old strap off first. Not available while recording.
 
 ## Your recordings
 
-Home lists every recording with its name, local start time, duration and beat count. **open** means it is still recording.
+The **Recordings** tab lists every recording under its month, with its name, local start time, duration and beat count. **open** means it is still recording.
 
-After you stop, a **Last recording** card sums up the session:
+After you stop, a **Just recorded** card on Record sums up the session:
 
 - **Duration**, **Mean HR** and **RMSSD** over the whole recording, after artifact removal.
 - **Lowest HR**: the lowest 2-minute average. For a night, this is your sleeping low. The 2-minute average means one missed beat cannot fake a low.
@@ -245,7 +244,7 @@ You can change the name, activity and notes there. Saving renames the file to ma
 
 ![A finished recording's page](guide-detail.jpg)
 
-**Swipe a row left** to delete a recording. This removes it from the iPhone *and* deletes its file from iCloud Drive, so share or copy the file first if you want to keep it.
+**Swipe a row left** in Recordings, or tap **Delete recording** at the bottom of its page, to delete a recording. This removes it from the iPhone *and* deletes its file from iCloud Drive, so share or copy the file first if you want to keep it.
 
 ## Analyzing your recordings
 
@@ -274,7 +273,7 @@ The skills, the package and StrapLog itself are open source; personalscience.com
 
 ### Where the files go
 
-Every recording is saved as one file in **Files → iCloud Drive → StrapLog**, or in **Files → On My iPhone → StrapLog** if iCloud Drive is off. The exact location appears under **Last export**.
+Every recording is saved as one file in **Files → iCloud Drive → StrapLog**, or in **Files → On My iPhone → StrapLog** if iCloud Drive is off. The exact location appears in **Settings** under **Last export**.
 
 Files are named by start time and name, like `261016-2304-sleep_2026-10-16.sqlite`. The folder also holds an `index.json` listing every recording.
 
@@ -295,7 +294,7 @@ All times are stored in UTC (milliseconds since 1970), with your time-zone offse
 
 ### Apple Health
 
-Turn on **Save to Apple Health** on Home and allow StrapLog to write when iOS asks. From then on, each recording you keep is also saved to Apple Health when it stops:
+Turn on **Save recordings to Apple Health** in **Settings** and allow StrapLog to write when iOS asks. Settings then shows whether Health allows it, and whether any recording is still waiting to be saved. From then on, each recording you keep is also saved to Apple Health when it stops:
 
 - **Heart Rate**: the strap's reading, about once a second.
 - **Heart Rate Variability**: SDNN of the clean beats in each 5 minutes of the recording. A recording shorter than a minute gets none, and neither does a stretch where most beats were lost.
@@ -307,7 +306,7 @@ Apple Health reports HRV as SDNN, not RMSSD, and mixes StrapLog's values with yo
 
 ### Reinstalling
 
-Your recordings live in two places: the app's own database, and the files above. If you delete and reinstall StrapLog, it reads the files back in when it opens, and your recordings reappear on Home. Files that iCloud has moved off the phone come back a little later, once they have downloaded.
+Your recordings live in two places: the app's own database, and the files above. If you delete and reinstall StrapLog, it reads the files back in when it opens, and your recordings reappear in Recordings. Files that iCloud has moved off the phone come back a little later, once they have downloaded.
 
 Files in *On My iPhone* are deleted along with the app. If iCloud Drive is off, copy the StrapLog folder somewhere safe before you delete the app.
 
@@ -319,7 +318,7 @@ StrapLog's actions work from Siri, the Shortcuts app and the iPhone's Action but
 - **Stop Recording**: "Stop StrapLog." Stops and writes the file.
 - **Add Marker**: "Mark StrapLog." Siri asks what happened. If you say the name of a marker button it is stored as that marker, otherwise as a note.
 
-A Sleep start uses the wake time set on Home.
+A Sleep start uses the wake time set on Record.
 
 ### Start recording automatically at bedtime
 
@@ -440,7 +439,7 @@ Only exercise as hard as is safe for you.
 
 ## Paced breathing
 
-Tap the **wind** button at the top of the screen to open the pacer screen and breathe along with a guide, any time, recording or not. Tap the wind button again to go back; the pacer keeps running behind Home or the recording, and the wind button stays filled while it does.
+Open the **Breathe** tab, set a rate and tap **Start pacer** to breathe along with a guide full screen, any time, recording or not. The wind button at the top right of that screen leaves it with the pacer still running; the Breathe tab's icon stays filled while it does, and **Back to the session** on that tab returns to it.
 
 ![The breathing pacer](guide-pacer.jpg)
 
@@ -457,13 +456,13 @@ Most people's resonance rate lies between **4.5 and 7 breaths a minute**. Taller
 ### Setting up the pacer
 
 - **Rate:** 6 breaths a minute by default (5 seconds in, 5 seconds out), adjustable from 4.5 to 10. The pacer remembers the rate you chose.
-- **Your rate:** once you have found your resonance rate, the pacer screen shows it above the rate (*Your rate: 5.5/min · found Nov 15*), with a **Use** button whenever the pacer is set to something else.
+- **Your rate:** once you have found your resonance rate, the Breathe tab shows it above the rate (*Your rate: 5.5/min · found Nov 15*), with a **Use** button whenever the pacer is set to something else.
 - **Inhale to exhale:** **1:1**, **4:6** or **1:2**, remembered with the rate. The ratio is a preference. Studies disagree on whether a longer exhale changes HRV, so the file records which ratio you used and you can compare for yourself.
-- **Sound** is off by default. Turn it on to hear a bell at each turn: a higher one to breathe in, a lower one to breathe out, each fading across the whole half-breath. It plays with the phone locked or in a pocket. It plays alongside music and ignores the silent switch, so the Sound toggle is the mute. The phone also taps at each turn while the screen is on, so you can close your eyes.
+- **Sound** (in **Settings → Breathing pacer**) is off by default. Turn it on to hear a bell at each turn: a higher one to breathe in, a lower one to breathe out, each fading across the whole half-breath. It plays with the phone locked or in a pocket. It plays alongside music and ignores the silent switch, so the Sound toggle is the mute. The phone also taps at each turn while the screen is on, so you can close your eyes.
 
 ### Watching while you breathe
 
-Three switches under the pacer show what your body is doing. Each works only with the pacer screen open and the app in front, and each uses a little more strap battery.
+Three switches in **Settings → Breathing pacer** show what your body is doing (the slider button at the top left of the session opens the same switches without leaving it). Each works only with the pacer screen open and the app in front, and each uses a little more strap battery.
 
 **Heartbeat (ECG)** shows the strap's live ECG under the pacer, with a dot on each beat and a line at each turn of the breath (teal in, indigo out). The flower pulses on each beat too, so you can start a breath on a beat. The ECG is for watching only: it isn't saved in the recording. It shows a second or so late, because the strap sends ECG in batches.
 
@@ -498,7 +497,7 @@ Breath needs half a minute of still breathing and is never saved. Heart is worke
 
 ### Find your resonance rate
 
-The **resonance finder** in the **Training** panel at the top of the pacer screen finds your rate hands-free, by measuring your swing at several rates in one sitting. Until you have a rate, the panel says *Find your rate*.
+The **resonance finder** in the **Training** panel on the Breathe tab finds your rate hands-free, by measuring your swing at several rates in one sitting. Until you have a rate, the panel says *Find your rate*.
 
 1. **Prepare.** Wet the strap and put it on. Sit upright in a chair, feet flat, hands resting in your lap, somewhere quiet. Not straight after a meal, coffee or exercise. Stop any open recording first; the finder makes its own.
 2. **Start.** Tap **resonance · 12 min** and close your eyes. The bells sound at each turn during the run even with **Sound** off, and a voice tells you each step, through the phone's speaker or your headphones. You can lock the phone.

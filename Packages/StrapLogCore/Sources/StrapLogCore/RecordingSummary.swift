@@ -1,6 +1,6 @@
 import GRDB
 
-/// A row of the Home screen's recordings list.
+/// A row of the Recordings list.
 public struct RecordingSummary: Sendable, Equatable, Identifiable, FetchableRecord, Decodable {
     public var id: Int64
     public var name: String

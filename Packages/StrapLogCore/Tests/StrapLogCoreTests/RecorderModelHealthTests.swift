@@ -200,4 +200,16 @@ struct RecorderModelHealthTests {
         await model.delete(try #require(model.recordings.first { $0.name == "c" }))
         #expect(HealthPending(defaults: defaults).ids.isEmpty)
     }
+
+    @Test("status for Settings: not asked, then allowed once turned on; a refusal reads denied and leaves it off")
+    func status() async {
+        await model.refreshHealthStatus()
+        #expect(model.healthAccess == .notAsked && model.healthPendingCount == 0)
+        await model.setHealth(true)
+        #expect(model.healthOn && model.healthAccess == .allowed)
+        await model.setHealth(false)
+        await sink.fail()
+        await model.setHealth(true)
+        #expect(!model.healthOn && model.healthAccess == .denied)
+    }
 }

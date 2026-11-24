@@ -39,8 +39,12 @@ final class ReplaySmokeTests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
         confirm.tap()
 
+        XCTAssertTrue(app.buttons["lastFinished"].waitForExistence(timeout: 10))
+        app.openTab("Recordings")
+        XCTAssertTrue(app.staticTexts["SMOKE"].waitForExistence(timeout: 5), "the recording is in its own tab")
+        app.openTab("Settings")
         let snapshot = app.staticTexts["lastSnapshot"]
-        XCTAssertTrue(snapshot.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.scroll(to: snapshot), "Settings says where the export went")
         XCTAssertTrue(snapshot.label.contains("SMOKE.sqlite"))
     }
 
@@ -108,7 +112,6 @@ final class ReplaySmokeTests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
         confirm.tap()
         XCTAssertTrue(app.buttons["lastFinished"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.scroll(to: app.staticTexts["lastSnapshot"]), "the summary card pushes the export line down")
     }
 
     @MainActor
@@ -152,6 +155,8 @@ final class ReplaySmokeTests: XCTestCase {
         let edit = app.buttons["Edit markers…"]
         XCTAssertTrue(edit.waitForExistence(timeout: 5))
         edit.tap()
+        // A tap while the menu is still animating in is dropped: try once more.
+        if !app.navigationBars["Other markers"].waitForExistence(timeout: 3), edit.exists { edit.tap() }
         XCTAssertTrue(app.navigationBars["Other markers"].waitForExistence(timeout: 5), "editor did not open")
         let label = app.textFields["newMarkerLabel"]
         XCTAssertTrue(label.waitForExistence(timeout: 5))
@@ -162,6 +167,13 @@ final class ReplaySmokeTests: XCTestCase {
         XCTAssertTrue(squat.waitForExistence(timeout: 5), "the edited bar shows at once")
         squat.tap()
         XCTAssertTrue(lastMarker.waitForLabel(containing: "squat", timeout: 5))
+
+        app.openTab("Settings")
+        let row = app.buttons["markers-other"]
+        XCTAssertTrue(app.scroll(to: row), "Settings lists each activity's marker buttons")
+        XCTAssertTrue(row.label.contains("squat"), "and shows the edit made from the bar")
+        row.tap()
+        XCTAssertTrue(app.navigationBars["Other markers"].waitForExistence(timeout: 5), "the same editor opens from Settings")
     }
 
     @MainActor
@@ -170,29 +182,33 @@ final class ReplaySmokeTests: XCTestCase {
         app.launchArguments = ["-replay", "resting", "-speed", "20", "-freshDatabase"]
         app.launch()
 
-        let toggle = app.buttons["pacerToggle"]
-        XCTAssertTrue(toggle.waitForExistence(timeout: 5), "the pacer is in the toolbar while idle")
-        toggle.tap()
+        app.openTab("Breathe")
         let start = app.buttons["pacerStart"]
-        XCTAssertTrue(start.waitForExistence(timeout: 5), "the pacer has a setup screen of its own")
+        XCTAssertTrue(start.waitForExistence(timeout: 5), "the pacer has a tab of its own")
         start.tap()
         let instruction = app.staticTexts["pacerInstruction"]
         XCTAssertTrue(instruction.waitForExistence(timeout: 5))
         XCTAssertTrue(instruction.label.hasPrefix("Breathe"))
 
         app.buttons["sessionLeave"].tap()
-        XCTAssertTrue(instruction.waitForNonExistence(timeout: 5), "the session's wind button goes back to Home")
+        XCTAssertTrue(instruction.waitForNonExistence(timeout: 5), "the session's wind button leaves it")
+        let resume = app.buttons["pacerResume"]
+        XCTAssertTrue(resume.waitForExistence(timeout: 5), "Breathe offers the way back while the pacer runs")
+        app.openTab("Record")
         app.segmentedControls["activityPicker"].buttons["Other"].tap()
         let record = app.buttons["startButton"]
         XCTAssertTrue(app.scroll(to: record))
         record.tap()
         XCTAssertTrue(app.buttons["stopButton"].waitForExistence(timeout: 5))
-        toggle.tap()
+        app.openTab("Breathe")
+        resume.tap()
         XCTAssertTrue(instruction.waitForExistence(timeout: 5), "the pacer kept running into the recording")
         let stop = app.buttons["pacerStop"]
         XCTAssertTrue(stop.label.contains("6.0/min"))
         stop.tap()
-        XCTAssertTrue(app.buttons["stopButton"].waitForExistence(timeout: 5), "Stop closes the session, back to the recording")
+        XCTAssertTrue(start.waitForExistence(timeout: 5), "Stop closes the session, back to Breathe")
+        app.openTab("Record")
+        XCTAssertTrue(app.buttons["stopButton"].waitForExistence(timeout: 5), "the recording carried on")
     }
 
     @MainActor
@@ -201,9 +217,7 @@ final class ReplaySmokeTests: XCTestCase {
         app.launchArguments = ["-replay", "resting", "-speed", "20", "-freshDatabase"]
         app.launch()
 
-        let toggle = app.buttons["pacerToggle"]
-        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
-        toggle.tap()
+        app.openTab("Breathe")
         let start = app.buttons["pacerStart"]
         XCTAssertTrue(start.waitForExistence(timeout: 5))
         start.tap()
@@ -213,7 +227,7 @@ final class ReplaySmokeTests: XCTestCase {
         XCTAssertTrue(record.waitForNonExistence(timeout: 5), "no second recording can start from the pacer")
         XCTAssertTrue(app.buttons["pacerStop"].exists, "the pacer keeps running into the recording")
         app.buttons["sessionLeave"].tap()
-        XCTAssertTrue(app.buttons["stopButton"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["stopButton"].waitForExistence(timeout: 5), "recording brought Record forward")
     }
 
     @MainActor
@@ -222,6 +236,9 @@ final class ReplaySmokeTests: XCTestCase {
         app.launchArguments = ["-replay", "resting", "-speed", "20", "-freshDatabase"]
         app.launch()
         app.segmentedControls["activityPicker"].buttons["Other"].tap()
+        let name = app.textFields["sessionName"]
+        name.tap()
+        name.typeText("GONE")
         app.buttons["startButton"].tap()
         let stop = app.buttons["stopButton"]
         XCTAssertTrue(stop.waitForExistence(timeout: 10))
@@ -237,7 +254,9 @@ final class ReplaySmokeTests: XCTestCase {
         discard.tap()
         XCTAssertTrue(app.buttons["startButton"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["lastFinished"].exists)
-        XCTAssertFalse(app.staticTexts["lastSnapshot"].exists)
+        app.openTab("Recordings")
+        XCTAssertTrue(app.navigationBars["Recordings"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["GONE"].exists, "a deleted recording is not listed")
     }
 
     @MainActor
@@ -269,8 +288,9 @@ final class ReplaySmokeTests: XCTestCase {
         app.launchArguments = ["-replay", "resting", "-speed", "20", "-freshDatabase"]
         app.launch()
 
+        app.openTab("Settings")
         let help = app.buttons["helpButton"]
-        XCTAssertTrue(help.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.scroll(to: help), "the guide is in Settings")
         help.tap()
         let chapter = app.buttons["guideChapter-Getting started"]
         XCTAssertTrue(chapter.waitForExistence(timeout: 5))
@@ -284,6 +304,6 @@ final class ReplaySmokeTests: XCTestCase {
         polar.tap()
         XCTAssertTrue(app.navigationBars["Polar BLE SDK"].waitForExistence(timeout: 5))
         app.buttons["helpDone"].tap()
-        XCTAssertTrue(app.buttons["startButton"].waitForExistence(timeout: 5))
+        XCTAssertTrue(help.waitForExistence(timeout: 5))
     }
 }

@@ -15,7 +15,7 @@ struct Alpha1Tile: View {
         }
         .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
         .padding(12)
-        .background((band?.color ?? .gray).opacity(0.18), in: RoundedRectangle(cornerRadius: 14))
+        .tileStyle(tint: band?.color ?? .gray)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("alpha1")
     }

@@ -46,8 +46,10 @@ public final class RecorderModel {
     /// Whether the full-screen breathing session is up (`showPacerScreen`); the ECG, breath and
     /// RSA streams run only while it is (straplog-ffr.2).
     public private(set) var pacerScreenShown = false
-    /// Whether the pacer setup screen is shown in place of Home or Recording (`showPacerSetup`).
-    public private(set) var pacerSetupShown = false
+    /// Whether the pacer's switches are up as a sheet over the session (`showPacerOptions`).
+    public private(set) var pacerOptionsShown = false
+    /// The selected tab. The tab bar sets it; starting a recording brings Record forward.
+    public var tab = AppTab.record
     /// Whether the pacer screen shows the live ECG and pulses on its beats (`setECG`), remembered
     /// in `PacerSettings.ecgKey`. The strap streams ECG only while that screen is on screen.
     public private(set) var ecgOn: Bool
@@ -96,6 +98,10 @@ public final class RecorderModel {
     public private(set) var healthOn: Bool
     /// Whether this app can write to Apple Health at all.
     public var healthAvailable: Bool { health != nil }
+    /// What Apple Health allows, as of the last `refreshHealthStatus`; nil before the first.
+    public private(set) var healthAccess: HealthAccess?
+    /// Kept recordings still waiting to be written to Apple Health.
+    public private(set) var healthPendingCount = 0
     /// The user's marker bars, one per activity.
     public private(set) var markerPresets: MarkerPresets
     /// Free-text marker notes offered as suggestions, most recent first.
@@ -246,6 +252,7 @@ public final class RecorderModel {
             let id = try await session.start(activity, name: trimmed, plan: plan, rawMotion: rawMotion)
             lastFinished = nil
             try loadActive(id)
+            tab = .record
             updateBreathTracking()
             if let pacer { try await session.logPacerStart(pacer) }
             try refreshRecordings()
@@ -376,9 +383,9 @@ public final class RecorderModel {
         updateStreams()
     }
 
-    /// Shows or hides the pacer setup screen.
-    public func showPacerSetup(_ shown: Bool) {
-        pacerSetupShown = shown
+    /// Shows or hides the pacer's switches over the session screen.
+    public func showPacerOptions(_ shown: Bool) {
+        pacerOptionsShown = shown
     }
 
     /// Starts the pacer at the setup's rate and ratio and opens the session screen over it.
@@ -387,29 +394,17 @@ public final class RecorderModel {
         showPacerScreen(true)
     }
 
-    /// Stops the pacer and closes the session screen, back to the setup.
+    /// Stops the pacer and closes the session screen, back to the tab beneath.
     public func endPacerSession() async {
         await stopPacer()
+        showPacerOptions(false)
         showPacerScreen(false)
     }
 
-    /// The session screen's wind button: leaves it and the setup for Home or Recording, the pacer
-    /// still running behind them.
+    /// The session screen's wind button: leaves it for the tab beneath, the pacer still running.
     public func leavePacerSession() {
+        showPacerOptions(false)
         showPacerScreen(false)
-        showPacerSetup(false)
-    }
-
-    /// The session screen's settings button: back to the setup, to change the switches, with the
-    /// pacer still running.
-    public func openPacerSetup() {
-        showPacerScreen(false)
-        showPacerSetup(true)
-    }
-
-    /// The toolbar's wind button: back to a running session, else the setup in or out.
-    public func togglePacer() {
-        if pacer != nil { showPacerScreen(true) } else { showPacerSetup(!pacerSetupShown) }
     }
 
     /// Turns the pacer screen's live ECG and beat pulse on or off, and remembers it.
@@ -419,7 +414,6 @@ public final class RecorderModel {
         updateECGStreaming()
     }
 
-    /// Turns the pacer screen's measured breath on or off, and remembers it.
     /// Turning the Apple Health export on asks for write access first; it stays off if that
     /// fails. Call in the foreground.
     public func setHealth(_ on: Bool) async {
@@ -427,13 +421,23 @@ public final class RecorderModel {
         if on {
             do { try await health.authorize() } catch {
                 errorMessage = Self.healthMessage(error)
+                await refreshHealthStatus()
                 return
             }
         }
         healthOn = on
         defaults.set(on, forKey: HealthPreferences.enabledKey)
+        await refreshHealthStatus()
     }
 
+    /// Reads what Apple Health allows and how many recordings wait, for Settings.
+    public func refreshHealthStatus() async {
+        guard let health else { return }
+        healthAccess = await health.access()
+        healthPendingCount = healthPending.ids.count
+    }
+
+    /// Turns the pacer screen's measured breath on or off, and remembers it.
     public func setBreath(_ on: Bool) {
         breathOn = on
         defaults.set(on, forKey: PacerSettings.breathKey)
@@ -686,6 +690,11 @@ public final class RecorderModel {
     /// launch, on foreground and when protected data becomes available. A failure is logged,
     /// and shown only in the foreground, where the user can act on it.
     public func sendPendingToHealth() async {
+        await writePendingToHealth()
+        await refreshHealthStatus()
+    }
+
+    private func writePendingToHealth() async {
         guard healthOn, let health else { return }
         for id in healthPending.ids {
             do {

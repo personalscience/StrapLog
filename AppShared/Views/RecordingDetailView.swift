@@ -1,8 +1,8 @@
 import StrapLogCore
 import SwiftUI
 
-/// A past recording: summary, the whole chart, markers, editable name/activity/notes, and its
-/// export to share or write again.
+/// A past recording: summary, the whole chart, markers, editable name/activity/notes, its
+/// export to share or write again, and Delete.
 struct RecordingDetailView: View {
     let model: RecorderModel
     let id: Int64
@@ -11,6 +11,8 @@ struct RecordingDetailView: View {
     @State private var exportURL: URL?
     @State private var busy = false
     @State private var viewport = ChartViewport(span: .all)
+    @State private var pendingDelete: RecordingSummary?
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         Group {
@@ -21,6 +23,12 @@ struct RecordingDetailView: View {
             }
         }
         .navigationTitle(detail?.recording.name ?? "")
+        .deleteConfirmation($pendingDelete) { summary in
+            Task {
+                await model.delete(summary)
+                dismiss()
+            }
+        }
         .task(id: id) { show(await model.detail(id)) }
     }
 
@@ -132,6 +140,13 @@ struct RecordingDetailView: View {
                 LabeledContent("Device ID", value: Formats.text(rec.deviceId))
                 LabeledContent("Firmware", value: Formats.text(rec.firmware))
                 LabeledContent("Battery", value: Formats.batteryRange(start: rec.batteryStart, end: rec.batteryEnd))
+            }
+            Section {
+                Button("Delete recording", systemImage: "trash", role: .destructive) {
+                    pendingDelete = model.recordings.first { $0.id == id }
+                }
+                .disabled(busy)
+                .accessibilityIdentifier("detailDelete")
             }
         }
     }

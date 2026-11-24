@@ -34,7 +34,7 @@ final class WatchLink: NSObject, LiveStatusDisplay {
         // Without a paired Watch running the app there is no one to tell; the next status retries.
         guard session.isPaired, session.isWatchAppInstalled else { return }
         do {
-            try session.updateApplicationContext(WatchPayload.context(for: status))
+            try session.updateApplicationContext(WatchPayload.context(for: status, sentAtMs: Int64(Date.now.timeIntervalSince1970 * 1000)))
             pending = nil
             pushToFace(status)
         } catch {

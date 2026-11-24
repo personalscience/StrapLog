@@ -10,9 +10,17 @@ public enum WatchPayload {
     static let commandKey = "command"
     static let replyKey = "reply"
     static let complicationKey = "complication"
+    static let sentAtKey = "sentAtMs"
 
-    /// The application context for `status`; empty when no recording is open.
-    public static func context(for status: LiveStatus?) -> [String: Any] {
+    /// The application context for `status`, stamped with when it was sent. Never empty and
+    /// never a repeat: an empty context (idle, before the stamp) did not reliably reach the
+    /// Watch, which then sat on "Stopping…" after a stop sent out of range had landed.
+    public static func context(for status: LiveStatus?, sentAtMs: Int64) -> [String: Any] {
+        statusEntry(status).merging([sentAtKey: sentAtMs]) { current, _ in current }
+    }
+
+    /// `status` under its key; empty when idle.
+    static func statusEntry(_ status: LiveStatus?) -> [String: Any] {
         guard let data = status.flatMap({ try? JSONEncoder().encode($0) }) else { return [:] }
         return [statusKey: data]
     }
@@ -25,7 +33,7 @@ public enum WatchPayload {
     /// Complication user info for `status`: the application context, marked so an idle one
     /// (no status) is not empty.
     public static func complicationInfo(for status: LiveStatus?) -> [String: Any] {
-        context(for: status).merging([complicationKey: true]) { current, _ in current }
+        statusEntry(status).merging([complicationKey: true]) { current, _ in current }
     }
 
     /// Whether `userInfo` is complication user info rather than a queued command.

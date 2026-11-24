@@ -77,11 +77,24 @@ ANALYZE IT
 StrapLog is a personal measurement tool, not a medical device. It does not diagnose, treat or prevent any condition.
 <!-- /listing -->
 
+## What's New (1.3)
+
+Not yet submitted.
+
+<!-- listing:whatsnew -->
+• Four tabs: Record, Recordings, Breathe and Settings. Every setting now lives on one Settings screen, and recordings are grouped by month.
+• Save to Apple Health: an optional switch in Settings (off by default) saves each finished recording's heart rate, heartbeat series and SDNN. Delete a recording and its Health samples go too.
+• The breathing session has a full screen of its own, with Breath and Heart gauges, a line telling you how closely your heart follows the pacer, and a ? that explains the screen.
+• Resonance finder, improved: an unscored warm-up, a shuffled sweep from 6.5 down to 4.5 breaths a minute, a shorter re-check, and an estimate pooled from your recent runs with a range around it.
+• The session summary shows your breathing rate, read from the strap's motion.
+• Steadier beat timing when the phone delays Bluetooth delivery.
+• Between recordings, the Live Activity keeps showing your heart rate once the strap is linked.
+<!-- /listing -->
+
 ## What's New (1.2)
 
 Build 115 submitted for review 2026-11-16.
 
-<!-- listing:whatsnew -->
 • The pacer has a screen of its own: tap the wind button to go back and forth while it keeps running.
 • Pacer sound: an optional bell at each turn of the breath that fades as you breathe, so you can follow with the phone locked or in a pocket. Off by default. It plays alongside your music.
 • Heartbeat: see the strap's live ECG with the breath's turns marked, and a pulse on each beat to start a breath on.
@@ -91,7 +104,6 @@ Build 115 submitted for review 2026-11-16.
 • New Breathing activity. Tap "Record this session" on the pacer to start recording without breaking the breath.
 • Recordings now store exactly what was paced: rate, inhale, exhale and start time.
 • Stopping a recording now offers Save, Save and share, or Delete.
-<!-- /listing -->
 
 ## What's New (1.1)
 
@@ -121,7 +133,7 @@ First release. Submitted for review 2026-10-18.
 
 > StrapLog records beat-to-beat (RR) intervals from a Bluetooth chest-strap heart-rate sensor (Polar H10-compatible). It cannot show live data without a strap, so a demo video of a full session is here: https://youtu.be/6EbFDyPiAMs (unlisted).
 >
-> Without a strap, the app opens to Home with a grey searching heart. You can still start and stop a recording, open the in-app Guide (? button), browse settings and see the strap sheet.
+> Without a strap, the app opens to the Record tab with a grey searching heart. You can still start and stop a recording, open the in-app Guide (Settings tab), browse settings and see the strap sheet.
 >
 > Background mode bluetooth-central: an overnight sleep recording runs for 7–9 hours with the phone locked. The app must keep receiving the strap's heart-rate and RR notifications in the background, or the night's data is lost. It uses no location background mode.
 >
@@ -129,7 +141,7 @@ First release. Submitted for review 2026-10-18.
 >
 > Time-sensitive notifications: during a daytime recording, if the strap disconnects, loses skin contact or sends no beats for 10 seconds, one link alert tells the user to check the strap. Sleep recordings never send these alerts.
 >
-> HealthKit: the optional "Save to Apple Health" toggle on Home (off by default) writes each finished recording's heart rate, heartbeat series and SDNN, all measured by the user's own chest strap, to Apple Health. The app is write-only: it requests no read access and never reads Health data, so no Health data is stored in iCloud or sent anywhere. The iCloud Drive folder holds only the recording files the app itself creates from the strap, as a user-visible export the user can turn off by turning off iCloud Drive.
+> HealthKit: the optional "Save recordings to Apple Health" toggle in the Settings tab (off by default) writes each finished recording's heart rate, heartbeat series and SDNN, all measured by the user's own chest strap, to Apple Health. The app is write-only: it requests no read access and never reads Health data, so no Health data is stored in iCloud or sent anywhere. The iCloud Drive folder holds only the recording files the app itself creates from the strap, as a user-visible export the user can turn off by turning off iCloud Drive.
 >
 > The app is not a medical device and makes no diagnostic claims. All data stays on the device or in the user's iCloud Drive; there is no server or account.
 

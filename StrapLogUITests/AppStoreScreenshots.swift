@@ -32,9 +32,7 @@ final class AppStoreScreenshots: XCTestCase {
         snap("01-recording", app)
 
         addNote("slow breathing", in: app)
-        let toggle = app.buttons["pacerToggle"]
-        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
-        toggle.tap()
+        app.openTab("Breathe")
         let start = app.buttons["pacerStart"]
         XCTAssertTrue(start.waitForExistence(timeout: 5))
         start.tap()
@@ -42,7 +40,7 @@ final class AppStoreScreenshots: XCTestCase {
         sleep(3)
         snap("04-pacer", app)
         app.buttons["pacerStop"].tap()
-        toggle.tap()
+        app.openTab("Record")
 
         let stop = app.buttons["stopButton"]
         XCTAssertTrue(app.scroll(to: stop))
@@ -56,7 +54,10 @@ final class AppStoreScreenshots: XCTestCase {
         snap("03-detail", app)
         app.navigationBars.buttons.firstMatch.tap()
 
-        app.buttons["helpButton"].tap()
+        app.openTab("Settings")
+        let help = app.buttons["helpButton"]
+        XCTAssertTrue(app.scroll(to: help))
+        help.tap()
         let chapter = app.buttons["guideChapter-DFA α1 and training zones"]
         XCTAssertTrue(app.scroll(to: chapter))
         chapter.tap()

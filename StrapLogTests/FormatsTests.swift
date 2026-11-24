@@ -269,4 +269,28 @@ struct FormatsTests {
         #expect(Formats.finderRun(dropped) == "Nov 15 · re-check · not counted: heart rate barely followed the breath (sync 41%)")
         #expect(Formats.finderBarRate(.init(rate: 5.5, share: 1, inRange: true, isCenter: true)) == "5.5")
     }
+
+    @Test("Record's status line: the link in a few words, with the battery once known")
+    func strapStatus() {
+        #expect(Formats.strapStatus(.connected(deviceId: "A"), battery: 82) == "Strap connected · 82 %")
+        #expect(Formats.strapStatus(.connected(deviceId: "A"), battery: nil) == "Strap connected")
+        #expect(Formats.strapStatus(.searching, battery: 82) == "Searching for strap…")
+        #expect(Formats.strapStatus(.bluetoothOff, battery: nil) == "Bluetooth is off")
+    }
+
+    @Test("a Recordings section header names its month")
+    func recordingMonth() {
+        #expect(Formats.recordingMonth(RecordingMonth(year: 2026, month: 11, recordings: [])) == "November 2026")
+    }
+
+    @Test("Apple Health status: silent until asked, then allowed with what waits, or how to allow it")
+    func healthStatus() {
+        #expect(Formats.healthStatus(on: false, access: nil, pending: 0) == nil)
+        #expect(Formats.healthStatus(on: false, access: .notAsked, pending: 0) == nil)
+        #expect(Formats.healthStatus(on: false, access: .allowed, pending: 0) == nil)
+        #expect(Formats.healthStatus(on: true, access: .allowed, pending: 0)?.hasPrefix("Allowed.") == true)
+        #expect(Formats.healthStatus(on: true, access: .allowed, pending: 1)?.contains("1 recording waiting") == true)
+        #expect(Formats.healthStatus(on: true, access: .allowed, pending: 2)?.contains("2 recordings waiting") == true)
+        #expect(Formats.healthStatus(on: false, access: .denied, pending: 0)?.contains("Health app") == true)
+    }
 }

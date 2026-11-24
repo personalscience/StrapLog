@@ -1,23 +1,33 @@
 import StrapLogCore
 import SwiftUI
 
-/// Idle screen: live HR to check the strap, activity picker (with a wake time for overnight
-/// presets), optional name, Start, the summary of the recording that just stopped, and past
-/// recordings (tap for detail; swipe to delete, after a confirmation).
+/// Record while idle, and nothing but what starting needs: live HR and the link to check the
+/// strap, the activity (with a wake time for overnight presets), an optional name, Start, and
+/// the summary of the recording that just stopped. Past recordings are the Recordings tab.
 struct HomeView: View {
     let model: RecorderModel
+    /// Opens the device sheet, from the status line under the heart rate.
+    let showDevice: () -> Void
     @AppStorage(StartPreferences.activityKey) private var activity = ActivityPreset.other.id
     @AppStorage(StartPreferences.stopAtWakeKey) private var stopAtWake = StartPreferences.defaultStopAtWake
     @AppStorage(StartPreferences.wakeAtKey) private var wakeAt = StartPreferences.defaultWakeAt
     @State private var name = ""
-    @State private var pendingDelete: RecordingSummary?
 
     var body: some View {
         List {
             Section {
-                HeartRateTile(heartRate: model.heartRate, contact: model.contact)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                VStack(alignment: .leading, spacing: 8) {
+                    HeartRateTile(heartRate: model.heartRate, contact: model.contact)
+                    Button(action: showDevice) {
+                        Label(Formats.strapStatus(model.link, battery: model.battery), systemImage: model.link.heartSymbol)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("strapStatus")
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
             }
             Section {
                 Picker("Activity", selection: $activity) {
@@ -39,22 +49,24 @@ struct HomeView: View {
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
                     .accessibilityIdentifier("sessionName")
-                if model.healthAvailable {
-                    Toggle("Save to Apple Health", isOn: saveToHealth)
-                        .accessibilityIdentifier("saveToHealth")
-                }
+            }
+            Section {
                 Button {
                     let plan = StartPreferences.plan(stopAtWake: stopAtWake, wakeAt: wakeAt)
                     Task { await model.start(ActivityPreset.named(activity), name: name, plan: plan) }
                 } label: {
                     Label("Start recording", systemImage: "record.circle")
+                        .font(.headline)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+                .controlSize(.large)
                 .accessibilityIdentifier("startButton")
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
             }
             if let finished = model.lastFinished {
-                Section("Last recording") {
+                Section("Just recorded") {
                     NavigationLink(value: finished.id) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(finished.recording.name).font(.headline)
@@ -64,37 +76,7 @@ struct HomeView: View {
                     .accessibilityIdentifier("lastFinished")
                 }
             }
-            if let snapshot = model.lastSnapshot {
-                Section("Last export") {
-                    Text(Formats.exportLocation(snapshot))
-                        .font(.footnote.monospaced())
-                        .accessibilityIdentifier("lastSnapshot")
-                }
-            }
-            Section("Recordings") {
-                ForEach(model.recordings) { summary in
-                    NavigationLink(value: summary.id) {
-                        RecordingRow(summary: summary)
-                    }
-                    .swipeActions {
-                        Button("Delete", systemImage: "trash", role: .destructive) { pendingDelete = summary }
-                    }
-                }
-            }
         }
-        .confirmationDialog("Delete recording?", isPresented: .init(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
-                            titleVisibility: .visible,
-                            presenting: pendingDelete) { summary in
-            Button("Delete \(summary.name.isEmpty ? "Untitled" : summary.name)", role: .destructive) {
-                Task { await model.delete(summary) }
-            }
-        } message: { _ in
-            Text("Removes its beats from this iPhone and its export from iCloud Drive. This cannot be undone.")
-        }
-    }
-
-    private var saveToHealth: Binding<Bool> {
-        Binding(get: { model.healthOn }, set: { on in Task { await model.setHealth(on) } })
     }
 
     private var wakeTime: Binding<Date> {

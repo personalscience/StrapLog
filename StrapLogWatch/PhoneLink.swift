@@ -81,6 +81,14 @@ final class PhoneLink: NSObject {
         } errorHandler: { [weak self] _ in
             Task { @MainActor in self?.queue(message) }
         }
+        // No reply and no error: queue it, so the wait says so and the phone still gets it
+        // (a repeated start or stop is harmless there).
+        let sent = pending
+        Task { [weak self] in
+            try? await Task.sleep(for: PendingCommand.replyTimeout)
+            guard let self, let sent, self.pending == sent else { return }
+            self.queue(message)
+        }
     }
 
     /// Clears a failure, or stops waiting for a queued command and withdraws it.

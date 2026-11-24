@@ -43,6 +43,6 @@ struct FollowGauges: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
-        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
+        .tileStyle()
     }
 }

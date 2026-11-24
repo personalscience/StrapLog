@@ -202,6 +202,36 @@ enum Formats {
             : "\(brand.appName) forgets this \(brand.device) and connects to the next one it finds. Take the old \(brand.device) off first."
     }
 
+    /// Under Record's heart rate: the link in a few words, with the battery once known,
+    /// e.g. `Strap connected · 82 %`.
+    static func strapStatus(_ status: LinkStatus, battery: Int?, brand: AppBrand = .current) -> String {
+        switch status {
+        case .connected:
+            "\(brand.deviceTitle) connected" + (battery.map { " · \(Self.battery($0))" } ?? "")
+        case .searching: "Searching for \(brand.device)…"
+        case .disconnected: "\(brand.deviceTitle) lost, reconnecting"
+        case .bluetoothOff: "Bluetooth is off"
+        }
+    }
+
+    /// A Recordings section header, e.g. `November 2026`.
+    static func recordingMonth(_ month: RecordingMonth) -> String {
+        let names = DateFormatter().standaloneMonthSymbols ?? []
+        let name = names.indices.contains(month.month - 1) ? names[month.month - 1] : "\(month.month)"
+        return "\(name) \(month.year)"
+    }
+
+    /// Settings, under the Apple Health switch: whether writing is allowed and what still waits.
+    static func healthStatus(on: Bool, access: HealthAccess?, pending: Int) -> String? {
+        switch access {
+        case .denied: return "Not allowed. Open the Health app, then Sharing → Apps, to let \(AppBrand.current.appName) write."
+        case .allowed where on:
+            return pending == 0 ? "Allowed. Each recording is saved when it stops."
+                : "Allowed. \(pending) recording\(pending == 1 ? "" : "s") waiting to be saved."
+        case .allowed, .notAsked, nil: return nil
+        }
+    }
+
     static func deviceId(_ status: LinkStatus) -> String {
         if case .connected(let id) = status { id } else { "--" }
     }

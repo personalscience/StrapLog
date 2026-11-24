@@ -16,6 +16,10 @@ actor HealthSinkSpy: HealthSink {
         authorizations += 1
     }
 
+    func access() async -> HealthAccess {
+        failing ? .denied : (authorizations > 0 ? .allowed : .notAsked)
+    }
+
     func save(_ export: HealthExport) async throws {
         if failing { throw Refused() }
         saved.append(export)

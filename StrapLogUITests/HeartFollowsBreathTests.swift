@@ -12,9 +12,7 @@ final class HeartFollowsBreathTests: XCTestCase {
         app.launchArguments = ["-replay", "rsa-6", "-speed", "1", "-freshDatabase"]
         app.launch()
 
-        let toggle = app.buttons["pacerToggle"]
-        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
-        toggle.tap()
+        app.openTab("Settings")
         let rsa = app.switches["pacerRSA"]
         XCTAssertTrue(app.scroll(to: rsa), "the H10 replay offers Heart follows breath")
         if rsa.value as? String != "1" { rsa.switches.firstMatch.tap() }
@@ -26,8 +24,7 @@ final class HeartFollowsBreathTests: XCTestCase {
             if toggle.value as? String != "1" { toggle.switches.firstMatch.tap() }
             XCTAssertEqual(toggle.value as? String, "1")
         }
-        app.swipeDown()
-        app.swipeDown()
+        app.openTab("Breathe")
 
         let start = app.buttons["pacerStart"]
         XCTAssertTrue(start.waitForExistence(timeout: 5))

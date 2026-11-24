@@ -8,6 +8,11 @@ public struct PendingCommand: Sendable, Equatable {
     /// The phone's answer when the command failed.
     public var failure: String?
 
+    /// How long a live message may go unanswered before the Watch queues it instead. The
+    /// Watch can think the phone reachable just after it left range; a message sent then may
+    /// never get its reply or its error.
+    public static let replyTimeout: Duration = .seconds(10)
+
     public init(_ command: RemoteCommand) {
         self.command = command
     }

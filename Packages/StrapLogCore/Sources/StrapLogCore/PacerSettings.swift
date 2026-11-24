@@ -1,7 +1,6 @@
 import Foundation
 
-/// The pacer's remembered rate, in `UserDefaults`, so it survives relaunches and is the same
-/// on Home and Recording.
+/// The pacer's remembered rate, ratio and switches, in `UserDefaults`, so they survive relaunches.
 public enum PacerSettings {
     public static let rateKey = "pacerBreathsPerMinute"
 

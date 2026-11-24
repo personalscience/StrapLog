@@ -253,28 +253,29 @@ struct RecorderModelLiveTests {
         #expect(PacerSettings.rate(.nan) == BreathingPacer.defaultRate)
     }
 
-    @Test("setup and session: Start opens the session at the setup's rate and ratio, Stop returns to setup, the wind buttons leave and come back")
-    func setupAndSession() async {
-        model.togglePacer()
-        #expect(model.pacerSetupShown && !model.pacerScreenShown)
+    @Test("session: Start opens it at the chosen rate and ratio, the options sheet sits over it, leaving keeps the pacer, Stop closes everything")
+    func session() async {
+        model.tab = .breathe
         model.setPacerRate(5.5)
         model.setPacerRatio(.fourSix)
         await model.startPacerSession()
         #expect(model.pacer == BreathingPacer(breathsPerMinute: 5.5, ratio: .fourSix, startedAtMs: clock.nowMs()))
         #expect(model.pacerScreenShown)
+        model.showPacerOptions(true)
+        #expect(model.pacerOptionsShown && model.pacerScreenShown, "the switches sit over the session")
         model.leavePacerSession()
-        #expect(!model.pacerScreenShown && !model.pacerSetupShown && model.pacer != nil)
-        model.togglePacer()
-        #expect(model.pacerScreenShown && !model.pacerSetupShown, "a running pacer reopens the session")
-        model.openPacerSetup()
-        #expect(!model.pacerScreenShown && model.pacerSetupShown && model.pacer != nil, "settings mid-session")
-        model.leavePacerSession()
-        model.togglePacer()
+        #expect(!model.pacerScreenShown && !model.pacerOptionsShown && model.pacer != nil)
+        #expect(model.tab == .breathe, "leaving keeps the tab beneath")
+        model.showPacerScreen(true)
+        model.showPacerOptions(true)
         await model.endPacerSession()
-        #expect(model.pacer == nil && !model.pacerScreenShown)
-        model.togglePacer()
-        #expect(model.pacerSetupShown)
-        model.togglePacer()
-        #expect(!model.pacerSetupShown)
+        #expect(model.pacer == nil && !model.pacerScreenShown && !model.pacerOptionsShown)
+    }
+
+    @Test("starting a recording brings the Record tab forward")
+    func startSelectsRecord() async {
+        model.tab = .breathe
+        await model.start(name: "breathe")
+        #expect(model.tab == .record)
     }
 }

@@ -1,7 +1,7 @@
 import StrapLogCore
 import SwiftUI
 
-/// The pacer screen with no pacer running: pick a rate and an inhale:exhale ratio (the model's
+/// The Breathe tab with no pacer running: pick a rate and an inhale:exhale ratio (the model's
 /// `pacerRate` and `pacerRatio`, both remembered) and start it. Shows your resonance rate once
 /// there is one, with a button to pace at it.
 struct PacerSetupView: View {
@@ -35,6 +35,7 @@ struct PacerSetupView: View {
             Label("Start pacer", systemImage: "wind").frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
+        .controlSize(.large)
         .accessibilityIdentifier("pacerStart")
     }
 

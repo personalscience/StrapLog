@@ -44,7 +44,7 @@ struct MarkerPresetEditor: View {
                             .disabled(newLabel.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                 } footer: {
-                    Text("Labels are stored in each marker's label column, so analysis skills can key off them.")
+                    Text("Each marker is saved in the recording with its label and the moment you tapped it.")
                 }
                 if isEdited {
                     Section {

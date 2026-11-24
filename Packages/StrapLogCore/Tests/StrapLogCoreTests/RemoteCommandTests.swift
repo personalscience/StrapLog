@@ -25,11 +25,14 @@ struct RemoteCommandTests {
         #expect(WatchPayload.command(in: ["command": Data("{\"fly\":{}}".utf8)]) == nil)
     }
 
-    @Test("status survives the application context; idle is an empty context")
+    @Test("status survives the application context; idle is a stamped, non-empty context")
     func statusRoundTrip() {
-        #expect(WatchPayload.status(in: WatchPayload.context(for: status)) == status)
-        #expect(WatchPayload.context(for: nil).isEmpty)
+        #expect(WatchPayload.status(in: WatchPayload.context(for: status, sentAtMs: 1)) == status)
+        let idle = WatchPayload.context(for: nil, sentAtMs: 1)
+        #expect(!idle.isEmpty && WatchPayload.status(in: idle) == nil)
         #expect(WatchPayload.status(in: [:]) == nil)
+        // A later idle context differs from an earlier one, so it is not dropped as a repeat.
+        #expect(!NSDictionary(dictionary: idle).isEqual(to: WatchPayload.context(for: nil, sentAtMs: 2)))
     }
 
     @Test("the fan-out shows each status on every display")

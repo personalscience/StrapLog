@@ -1,6 +1,6 @@
 import XCTest
 
-/// Save to Apple Health against the simulator's real HealthKit: grant write access on the system
+/// Save recordings to Apple Health (Settings) against the simulator's real HealthKit: grant write access on the system
 /// sheet, record a replayed fixture, stop, and see no error. StrapLog cannot read Health back,
 /// so a write HealthKit accepted is as far as a test can see.
 final class HealthExportTests: XCTestCase {
@@ -10,8 +10,9 @@ final class HealthExportTests: XCTestCase {
         app.launchArguments = ["-replay", "resting", "-speed", "20", "-freshDatabase"]
         app.launch()
 
+        app.openTab("Settings")
         let toggle = app.switches["saveToHealth"]
-        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10), "Settings is where Apple Health is turned on")
         XCTAssertEqual(toggle.value as? String, "0", "off unless turned on")
         toggle.switches.firstMatch.tap()
 
@@ -22,7 +23,9 @@ final class HealthExportTests: XCTestCase {
             app.buttons["Allow"].firstMatch.tap()
         }
         XCTAssertTrue(toggle.waitForValue("1", timeout: 10), "write access was not granted")
+        XCTAssertTrue(app.staticTexts["healthStatus"].waitForLabel(containing: "Allowed", timeout: 5))
 
+        app.openTab("Record")
         app.segmentedControls["activityPicker"].buttons["Other"].tap()
         let name = app.textFields["sessionName"]
         name.tap()
