@@ -79,7 +79,7 @@ StrapLog is a personal measurement tool, not a medical device. It does not diagn
 
 ## What's New (1.3)
 
-Not yet submitted.
+Build 139 uploaded 2026-11-24 (build 138 rejected: no NSHealthShareUsageDescription); review submission started 2026-11-24 15:37 (Ready to Submit), with 7 screenshots incl. 07-health.
 
 <!-- listing:whatsnew -->
 • Four tabs: Record, Recordings, Breathe and Settings. Every setting now lives on one Settings screen, and recordings are grouped by month.

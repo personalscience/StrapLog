@@ -110,6 +110,7 @@
 		76FE7F8569A6CD7CF39F07C3 /* HeartRateTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53F6E8DE425DCF1F328114FC /* HeartRateTile.swift */; };
 		770663FA7164529AD0373FED /* PacerSounds.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6F9DD1D7E64F957679DEDD8 /* PacerSounds.swift */; };
 		7730FD507150FB82CB92E3CC /* HeroNumber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47BC0BB9F1D554004CD21BB0 /* HeroNumber.swift */; };
+		778B7565A564EC4F8F4D902A /* XCUIApplication+Health.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C0B341BB04317CD3272A929 /* XCUIApplication+Health.swift */; };
 		7B12D446B6BA7F93C9F8D65C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7B10FF783C74BC3306EFBEE8 /* PrivacyInfo.xcprivacy */; };
 		7B261077183189BC7EA243D9 /* SwiftProtobuf.txt in Resources */ = {isa = PBXBuildFile; fileRef = 7B6DC1C10916A1DD5AFF9C87 /* SwiftProtobuf.txt */; };
 		7B7BAC34E23DC4E2BC5AFA3F /* LiveMarkedLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E4495555FC839EC8B8E7474 /* LiveMarkedLine.swift */; };
@@ -393,6 +394,7 @@
 		3A4C4A3D51AD6B6694C73012 /* FinderResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderResultView.swift; sourceTree = "<group>"; };
 		3B454C5A912AFCDA3EC79691 /* GuideBook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideBook.swift; sourceTree = "<group>"; };
 		3B60072C66DA7D2BDF0D5D17 /* StrapLogShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrapLogShortcuts.swift; sourceTree = "<group>"; };
+		3C0B341BB04317CD3272A929 /* XCUIApplication+Health.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XCUIApplication+Health.swift"; sourceTree = "<group>"; };
 		3C34ED074CC30BA085EEE046 /* LiveRecordingAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveRecordingAttributes.swift; sourceTree = "<group>"; };
 		407BC12CED71B5822CEB173A /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		40FD0D5D022DCD8F64EBEFFE /* StrapLogWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrapLogWatchApp.swift; sourceTree = "<group>"; };
@@ -755,6 +757,7 @@
 				C807BAF850F1B8E5A66A33FF /* HealthExportTests.swift */,
 				885DD1B24066D703665DF2C7 /* HeartFollowsBreathTests.swift */,
 				54E9DEBCC250F2521F40A7BF /* ReplaySmokeTests.swift */,
+				3C0B341BB04317CD3272A929 /* XCUIApplication+Health.swift */,
 				B2813D0DFBBDCA2918F1C146 /* XCUIApplication+Scroll.swift */,
 				38437F9D2DC9AB34772669F4 /* XCUIApplication+Tabs.swift */,
 				70645AB7E9BC6C0E7CED65A9 /* XCUIElement+Helpers.swift */,
@@ -1603,6 +1606,7 @@
 				4DDD105DF37C76C30126E099 /* HealthExportTests.swift in Sources */,
 				AA48F69D3FE4946D63B05B23 /* HeartFollowsBreathTests.swift in Sources */,
 				14DB6CA3F97DA24705696F78 /* ReplaySmokeTests.swift in Sources */,
+				778B7565A564EC4F8F4D902A /* XCUIApplication+Health.swift in Sources */,
 				A8687EC1206F44C5EC203D8A /* XCUIApplication+Scroll.swift in Sources */,
 				288CC161019BDA30476CC70E /* XCUIApplication+Tabs.swift in Sources */,
 				0920575A6FA05BA45AE0997F /* XCUIElement+Helpers.swift in Sources */,

@@ -54,7 +54,10 @@ final class AppStoreScreenshots: XCTestCase {
         snap("03-detail", app)
         app.navigationBars.buttons.firstMatch.tap()
 
-        app.openTab("Settings")
+        app.turnOnAppleHealth()
+        sleep(1)
+        snap("07-health", app)
+
         let help = app.buttons["helpButton"]
         XCTAssertTrue(app.scroll(to: help))
         help.tap()

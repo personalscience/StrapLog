@@ -10,20 +10,7 @@ final class HealthExportTests: XCTestCase {
         app.launchArguments = ["-replay", "resting", "-speed", "20", "-freshDatabase"]
         app.launch()
 
-        app.openTab("Settings")
-        let toggle = app.switches["saveToHealth"]
-        XCTAssertTrue(toggle.waitForExistence(timeout: 10), "Settings is where Apple Health is turned on")
-        XCTAssertEqual(toggle.value as? String, "0", "off unless turned on")
-        toggle.switches.firstMatch.tap()
-
-        // The sheet only appears until access has been decided once on this simulator.
-        let turnOnAll = app.staticTexts["Turn On All"]
-        if turnOnAll.waitForExistence(timeout: 10) {
-            turnOnAll.tap()
-            app.buttons["Allow"].firstMatch.tap()
-        }
-        XCTAssertTrue(toggle.waitForValue("1", timeout: 10), "write access was not granted")
-        XCTAssertTrue(app.staticTexts["healthStatus"].waitForLabel(containing: "Allowed", timeout: 5))
+        app.turnOnAppleHealth()
 
         app.openTab("Record")
         app.segmentedControls["activityPicker"].buttons["Other"].tap()
