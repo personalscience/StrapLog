@@ -26,6 +26,8 @@
 	<true/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>StrapLog connects to your heart-rate chest strap to record heart rate and beat-to-beat intervals.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>StrapLog does not read your Apple Health data. With Save to Apple Health on, it only saves your recordings there.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>With Save to Apple Health on, StrapLog saves each recording's heart rate, beat-to-beat intervals and heart rate variability to Apple Health.</string>
 	<key>NSSupportsLiveActivities</key>

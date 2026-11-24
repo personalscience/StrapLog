@@ -83,7 +83,9 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSBluetoothAlwaysUsageDescription: StrapLog connects to your heart-rate chest strap to record heart rate and beat-to-beat intervals.
-        # Write-only (StrapLog/Health): no NSHealthShareUsageDescription, nothing is read.
+        # Write-only (StrapLog/Health): requestAuthorization reads nothing. ASC still rejects an upload
+        # with the HealthKit entitlement but no share string (build 138), so it is here, never shown.
+        NSHealthShareUsageDescription: StrapLog does not read your Apple Health data. With Save to Apple Health on, it only saves your recordings there.
         NSHealthUpdateUsageDescription: With Save to Apple Health on, StrapLog saves each recording's heart rate, beat-to-beat intervals and heart rate variability to Apple Health.
         UIBackgroundModes: [bluetooth-central, audio]
         NSSupportsLiveActivities: true
