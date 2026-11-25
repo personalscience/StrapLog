@@ -297,12 +297,11 @@ All times are stored in UTC (milliseconds since 1970), with your time-zone offse
 Turn on **Save recordings to Apple Health** in **Settings** and allow StrapLog to write when iOS asks. Settings then shows whether Health allows it, and whether any recording is still waiting to be saved. From then on, each recording you keep is also saved to Apple Health when it stops:
 
 - **Heart Rate**: the strap's reading, about once a second.
-- **Heart Rate Variability**: SDNN of the clean beats in each 5 minutes of the recording. A recording shorter than a minute gets none, and neither does a stretch where most beats were lost.
-- **Beat-to-beat measurements**: every clean heartbeat, with artifacts left out and marked as gaps.
+- **Heart Rate Variability**, for Sleep recordings only: SDNN of the clean beats in each 5 minutes. A stretch where most beats were lost gets none.
 
 It is off until you turn it on. StrapLog only writes to Apple Health and never reads from it. A recording you delete in StrapLog is removed from Apple Health too. Recordings made before you turned it on are not added.
 
-Apple Health reports HRV as SDNN, not RMSSD, and mixes StrapLog's values with your Apple Watch's on one chart. SDNN during exercise is far lower than at rest, so expect workout recordings to pull that chart down.
+Apple Health reports HRV as SDNN, not RMSSD, and shows StrapLog's values on the same chart as your Apple Watch's. The Watch takes a reading of about a minute every couple of hours; over 5 minutes SDNN runs roughly a tenth higher, and a strap night adds about a hundred readings to the Watch's handful. Breathing and other recordings save no HRV, because paced breathing and exercise would not compare with sleep. The beats themselves are not saved to Apple Health; they stay in the recording's file.
 
 ### Reinstalling
 

@@ -10,10 +10,10 @@ struct HealthKitSink: HealthSink {
 
     private static let heartRate = HKQuantityType(.heartRate)
     private static let sdnn = HKQuantityType(.heartRateVariabilitySDNN)
-    private static var types: [HKSampleType] { [heartRate, sdnn, HKSeriesType.heartbeat()] }
+    private static let types = [heartRate, sdnn]
 
-    /// Throws if Health is missing on this device or the user declined any of the three types:
-    /// the request itself succeeds either way.
+    /// Throws if Health is missing on this device or the user declined either type: the
+    /// request itself succeeds either way.
     func authorize() async throws {
         guard HKHealthStore.isHealthDataAvailable() else { throw HKError(.errorHealthDataUnavailable) }
         try await store.requestAuthorization(toShare: Set(Self.types), read: [])
@@ -23,7 +23,7 @@ struct HealthKitSink: HealthSink {
     }
 
     /// Sharing status is the one thing HealthKit tells a write-only app. Mixed answers across
-    /// the three types count as denied: a recording needs all of them.
+    /// the two types count as denied: a sleep recording needs both.
     func access() async -> HealthAccess {
         guard HKHealthStore.isHealthDataAvailable() else { return .denied }
         let statuses = Self.types.map { store.authorizationStatus(for: $0) }
@@ -35,7 +35,6 @@ struct HealthKitSink: HealthSink {
     func save(_ export: HealthExport) async throws {
         try await remove(key: export.key)
         try await saveHeartRates(export)
-        try await saveBeats(export)
         try await saveSDNN(export)
     }
 
@@ -60,28 +59,6 @@ struct HealthKitSink: HealthSink {
         } catch {
             builder.discard()
             throw error
-        }
-    }
-
-    /// A heartbeat series holds `maximumCount` beats, so a long night is several, each
-    /// starting at its first beat.
-    private func saveBeats(_ export: HealthExport) async throws {
-        var rest = export.beats[...]
-        while let first = rest.first {
-            let chunk = rest.prefix(HKHeartbeatSeriesBuilder.maximumCount)
-            rest = rest.dropFirst(chunk.count)
-            let builder = HKHeartbeatSeriesBuilder(healthStore: store, device: nil, start: Self.date(first.atMs))
-            do {
-                for beat in chunk {
-                    try await builder.addHeartbeat(at: (beat.atMs - first.atMs) / 1000,
-                                                   precededByGap: beat.precededByGap || beat == first)
-                }
-                try await builder.addMetadata(Self.metadata(export))
-                _ = try await builder.finishSeries()
-            } catch {
-                builder.discard()
-                throw error
-            }
         }
     }
 

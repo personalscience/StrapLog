@@ -67,7 +67,7 @@ APPLE WATCH
 
 YOUR DATA, YOUR FILES
 • Each recording is a single SQLite file in iCloud Drive or On My iPhone. Open it in Python, R or any SQLite tool.
-• Optional: save each recording's heart rate, beat-to-beat intervals and HRV (SDNN) to Apple Health. Off until you turn it on; StrapLog never reads from Health.
+• Optional: save each recording's heart rate, and overnight HRV (SDNN), to Apple Health. Off until you turn it on; StrapLog never reads from Health.
 • No account, no server, no analytics. Nothing leaves your devices unless you share it.
 
 ANALYZE IT
@@ -77,11 +77,18 @@ ANALYZE IT
 StrapLog is a personal measurement tool, not a medical device. It does not diagnose, treat or prevent any condition.
 <!-- /listing -->
 
+## What's New (1.4)
+
+Not yet built or submitted; collecting changes (bead `straplog-zb0.3`, plan `~/.claude/plans/straplog-sleep-sdnn-to-health.md`). The description and App Review notes above and below already carry the 1.4 Apple Health wording.
+
+<!-- listing:whatsnew -->
+• Save to Apple Health now saves heart rate for every recording and HRV (SDNN, every 5 minutes) for sleep recordings only, so workouts and breathing sessions no longer skew your HRV chart. Beat-to-beat detail stays in the recording's file.
+<!-- /listing -->
+
 ## What's New (1.3)
 
 Build 139 uploaded 2026-11-24 (build 138 rejected: no NSHealthShareUsageDescription); review submission started 2026-11-24 15:37 (Ready to Submit), with 7 screenshots incl. 07-health.
 
-<!-- listing:whatsnew -->
 • Four tabs: Record, Recordings, Breathe and Settings. Every setting now lives on one Settings screen, and recordings are grouped by month.
 • Save to Apple Health: an optional switch in Settings (off by default) saves each finished recording's heart rate, heartbeat series and SDNN. Delete a recording and its Health samples go too.
 • The breathing session has a full screen of its own, with Breath and Heart gauges, a line telling you how closely your heart follows the pacer, and a ? that explains the screen.
@@ -89,7 +96,6 @@ Build 139 uploaded 2026-11-24 (build 138 rejected: no NSHealthShareUsageDescript
 • The session summary shows your breathing rate, read from the strap's motion.
 • Steadier beat timing when the phone delays Bluetooth delivery.
 • Between recordings, the Live Activity keeps showing your heart rate once the strap is linked.
-<!-- /listing -->
 
 ## What's New (1.2)
 
@@ -141,7 +147,7 @@ First release. Submitted for review 2026-10-18.
 >
 > Time-sensitive notifications: during a daytime recording, if the strap disconnects, loses skin contact or sends no beats for 10 seconds, one link alert tells the user to check the strap. Sleep recordings never send these alerts.
 >
-> HealthKit: the optional "Save recordings to Apple Health" toggle in the Settings tab (off by default) writes each finished recording's heart rate, heartbeat series and SDNN, all measured by the user's own chest strap, to Apple Health. The app is write-only: it requests no read access and never reads Health data, so no Health data is stored in iCloud or sent anywhere. The iCloud Drive folder holds only the recording files the app itself creates from the strap, as a user-visible export the user can turn off by turning off iCloud Drive.
+> HealthKit: the optional "Save recordings to Apple Health" toggle in the Settings tab (off by default) writes each finished recording's heart rate and, for sleep recordings, SDNN every 5 minutes, all measured by the user's own chest strap, to Apple Health. The app is write-only: it requests no read access and never reads Health data, so no Health data is stored in iCloud or sent anywhere. The iCloud Drive folder holds only the recording files the app itself creates from the strap, as a user-visible export the user can turn off by turning off iCloud Drive.
 >
 > The app is not a medical device and makes no diagnostic claims. All data stays on the device or in the user's iCloud Drive; there is no server or account.
 

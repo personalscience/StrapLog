@@ -21,7 +21,7 @@ struct HealthSettingsSection: View {
         } header: {
             Text("Apple Health")
         } footer: {
-            Text("Writes each recording's heart rate, heart rate variability (SDNN) and beat-to-beat measurements. \(AppBrand.current.appName) never reads from Health.")
+            Text("Writes each recording's heart rate and, for sleep recordings, heart rate variability (SDNN) every 5 minutes. \(AppBrand.current.appName) never reads from Health.")
         }
     }
 

@@ -80,7 +80,6 @@ struct RecorderModelHealthTests {
         let saved = await sink.saved
         #expect(saved.count == 2)
         #expect(saved[0].heartRates.count == 3)
-        #expect(saved[0].beats.count == 4, "the first onset and three ends")
         #expect(saved[0].key != saved[1].key)
         #expect(model.errorMessage == nil)
     }
