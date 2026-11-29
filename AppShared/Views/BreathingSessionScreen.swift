@@ -90,6 +90,11 @@ struct BreathingSessionScreen: View {
             .minimumScaleFactor(0.8)
         }
         .padding()
+        // Opaque on purpose: on device the cover once came up see-through, the Record tab drawn
+        // under it (straplog-9na), so the screen paints its own background instead of relying on
+        // the presentation's.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.systemBackground))
         .sheet(isPresented: $helpShown) { SessionHelpSheet(entries: display.help) }
         .sheet(isPresented: .init(get: { model.pacerOptionsShown }, set: { model.showPacerOptions($0) })) {
             PacerOptionsSheet(model: model, display: display).presentationDetents([.medium, .large])
