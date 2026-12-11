@@ -293,10 +293,27 @@ struct RecorderModelTests {
         #expect(model.lastSnapshot == nil)
         await model.appPhase(.foreground)
         await model.start(name: "night")
+        clock.advance(byMs: RecorderModel.backgroundSnapshotAfterMs)
         await model.appPhase(.background)
         let url = try #require(model.lastSnapshot)
         #expect(FileManager.default.fileExists(atPath: url.path))
         #expect(try strings("SELECT kind FROM event ORDER BY id") == ["start", "background", "snapshot"])
+    }
+
+    @Test("going to the background again soon after a snapshot logs it but exports nothing new")
+    func backgroundSnapshotRecent() async throws {
+        await model.start(name: "night")
+        clock.advance(byMs: RecorderModel.backgroundSnapshotAfterMs)
+        await model.appPhase(.background)
+        await model.appPhase(.foreground)
+        clock.advance(byMs: RecorderModel.backgroundSnapshotAfterMs - 1)
+        await model.appPhase(.background)
+        #expect(try strings("SELECT kind FROM event ORDER BY id")
+                == ["start", "background", "snapshot", "foreground", "background"])
+        clock.advance(byMs: 1)
+        await model.appPhase(.foreground)
+        await model.appPhase(.background)
+        #expect(try strings("SELECT kind FROM event ORDER BY id").suffix(3) == ["foreground", "background", "snapshot"])
     }
 
     @Test("periodic snapshots during consume update lastSnapshot")

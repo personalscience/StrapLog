@@ -84,6 +84,43 @@ struct SnapshotTests {
         #expect(try sqlite3(secondFile, "SELECT COUNT(*) FROM meta") == "8")
     }
 
+    @Test("every table with a recording_id column is copied for its recording only (straplog-n7f.6)")
+    func everyTable() async throws {
+        let dir = try scratchDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let db = try StrapLogDatabase.live(at: dir.appendingPathComponent("live.sqlite"))
+        let tables = try await db.writer.read { db in
+            try String.fetchAll(db, sql: "SELECT name FROM sqlite_master WHERE type = 'table'")
+                .filter { try db.columns(in: $0).contains { $0.name == "recording_id" } }
+        }
+        #expect(Set(tables) == ["notification", "beat", "event", "motion", "ppg", "temperature", "acc"])
+        try await db.writer.write { db in
+            for r in [1, 2] {
+                for sql in [
+                    "INSERT INTO recording(id, name, started_at_ms, tz_offset_s) VALUES (?1, 'n', 0, 0)",
+                    "INSERT INTO notification(id, recording_id, received_at_ms, hr_bpm, n_rr) VALUES (?1, ?1, 0, 60, 1)",
+                    "INSERT INTO beat(recording_id, notification_id, idx, rr_1024, rr_ms, t_end_ms_est) VALUES (?1, ?1, 0, 1024, 1000, 0)",
+                    "INSERT INTO event(recording_id, at_ms, kind) VALUES (?1, 0, 'start')",
+                    "INSERT INTO motion(recording_id, second_ms, rms_mg, gx_mg, gy_mg, gz_mg, n) VALUES (?1, 0, 1, 0, 0, 1000, 25)",
+                    "INSERT INTO ppg(recording_id, received_at_ms, counter, value) VALUES (?1, 0, 0, 5), (?1, 0, 1, 6)",
+                    "INSERT INTO temperature(recording_id, received_at_ms, ambient_deci, skin_deci, body_deci) VALUES (?1, 0, 200, 330, 365)",
+                    "INSERT INTO acc(recording_id, idx, at_ms, x_mg, y_mg, z_mg) VALUES (?1, 0, 0, 0, 0, 1000)",
+                ] { try db.execute(sql: sql, arguments: [r]) }
+            }
+        }
+        let file = dir.appendingPathComponent("export/2.sqlite")
+        try Snapshot.write(db, recordingId: 2, to: file)
+
+        #expect(try sqlite3(file, "SELECT id FROM recording") == "2")
+        for table in tables {
+            #expect(try sqlite3(file, "SELECT DISTINCT recording_id FROM \(table)") == "2", "\(table)")
+            let live = try await db.writer.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM \(table) WHERE recording_id = 2") }
+            #expect(try sqlite3(file, "SELECT COUNT(*) FROM \(table)") == String(live!), "\(table)")
+        }
+        #expect(try sqlite3(file, "PRAGMA journal_mode") == "delete")
+        #expect(try DBInvariants.violations(DatabaseQueue(path: file.path)).isEmpty)
+    }
+
     @Test("the snapshot describes itself in meta; the live database does not")
     func selfDescribing() async throws {
         let dir = try scratchDirectory()

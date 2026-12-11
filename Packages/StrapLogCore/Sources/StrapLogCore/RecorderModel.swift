@@ -165,6 +165,9 @@ public final class RecorderModel {
 
     /// Default `snapshotEveryMs`: a crash or a dead phone mid-night loses at most 30 min of export.
     public static let defaultSnapshotEveryMs: Int64 = 30 * 60_000
+    /// Going to the background exports a snapshot only if the last one (or the start) is at
+    /// least this old (straplog-n7f.6: each background relaunch exported again).
+    public static let backgroundSnapshotAfterMs: Int64 = 5 * 60_000
     /// How long notifications may arrive without beats before `LiveStatus.beatGap` is set.
     public static let beatGapAfterMs: Int64 = 10_000
     /// How many `recentNotes` to offer.
@@ -502,15 +505,18 @@ public final class RecorderModel {
     }
 
     /// Scene phase changes. Going to the background while recording also exports a snapshot,
-    /// since the app may not come back to the foreground before it is killed.
+    /// since the app may not come back to the foreground before it is killed, unless one is
+    /// under `backgroundSnapshotAfterMs` old: a background relaunch then exports nothing new.
     /// Coming to the foreground also imports snapshots missing from the database.
     public func appPhase(_ phase: AppPhase) async {
         inForeground = phase == .foreground
         updateStreams()
         await perform {
             try await session.appPhase(phase)
-            guard phase == .background, isRecording else { return }
-            lastSnapshot = try await session.snapshot(into: exports.url())
+            guard phase == .background, isRecording,
+                  let url = try await session.snapshotIfDue(into: exports.url(), everyMs: Self.backgroundSnapshotAfterMs)
+            else { return }
+            lastSnapshot = url
         }
         if phase == .foreground {
             await importSnapshots()
